@@ -10,11 +10,8 @@ namespace TechnicalTask.BusinessLogic.DTOs.CustomerDtos
 {
     public class RegisterCustomerDto : RegisterUserDto
     {
-        [Required,MaxLength(20)]
-        public string FirstName { get; set; }
-
-        [MaxLength(20)]
-        public string LastName { get; set; }
+        [Required, MaxLength(50)]
+        public string FullName { get; set; }
 
         [MaxLength(50)]
         public string Address { get; set; }

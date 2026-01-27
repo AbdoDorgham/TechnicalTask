@@ -12,10 +12,35 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IServices
 {
     public interface IAccountService
     {
-        public Task<Result<string>> Login(LoginUserDto loginUserDTO);
+        /// <summary>
+        /// Authenticates user and returns the ApplicationUser object (MVC-focused, no JWT)
+        /// </summary>
+        public Task<Result<ApplicationUser>> Login(LoginUserDto loginUserDTO);
 
+        /// <summary>
+        /// Registers a new user account
+        /// </summary>
         public Task<Result<ApplicationUser>> RegisterUser(RegisterUserDto registerUserDTO);
-        public Task<Result<string>> RegisterCustomer(RegisterCustomerDto registerCustomerDTO);
+
+        /// <summary>
+        /// Registers a new customer with user account and customer profile
+        /// </summary>
+        public Task<Result<ApplicationUser>> RegisterCustomer(RegisterCustomerDto registerCustomerDTO);
+
+        /// <summary>
+        /// Confirms user email address using token
+        /// </summary>
+        public Task<Result<string>> ConfirmEmail(ConfirmEmailDto confirmEmailDto);
+
+        /// <summary>
+        /// Initiates password reset process by sending reset link to email
+        /// </summary>
+        public Task<Result<string>> ForgotPassword(ForgotPasswordDto forgotPasswordDto);
+
+        /// <summary>
+        /// Resets password using token and new password
+        /// </summary>
+        public Task<Result<string>> ResetPassword(ResetPasswordDto resetPasswordDto);
 
     }
 }

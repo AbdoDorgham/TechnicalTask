@@ -19,23 +19,29 @@ namespace TechnicalTask.BusinessLogic.MapperConfigration
         public MappingConfig()
         {
             CreateMap<RegisterUserDto, ApplicationUser>().ReverseMap();
-            CreateMap<RegisterCustomerDto, ApplicationUser>().IncludeBase<RegisterUserDto, ApplicationUser>().ReverseMap();
-            CreateMap<RegisterCustomerDto, Customer>().ReverseMap();
+            
+            // Map RegisterCustomerDto to ApplicationUser
+            CreateMap<RegisterCustomerDto, ApplicationUser>()
+                .IncludeBase<RegisterUserDto, ApplicationUser>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.UserName))
+                .ReverseMap();
+            
+            // Map RegisterCustomerDto to Customer - FullName field
+            CreateMap<RegisterCustomerDto, Customer>()
+                .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FullName))
+                .ReverseMap();
+            
             CreateMap<DisplayOrderDto, Order>().ReverseMap();
             CreateMap<CreateOrderDto, Order>().ReverseMap();
+            
             CreateMap<Customer, DisplayCustomerDto>().AfterMap((src, dist) =>
             {
                 dist.Email = src.User?.Email;
                 dist.UserName = src.User?.UserName;
-
             }).ReverseMap();
-            CreateMap<Customer,UpdateCustomerDto>().ReverseMap();
+            
+            CreateMap<Customer, UpdateCustomerDto>().ReverseMap();
             CreateMap<DisplayCustomerDto, UpdateCustomerDto>().ReverseMap();
-
-
-
-
-
         }
 
     }

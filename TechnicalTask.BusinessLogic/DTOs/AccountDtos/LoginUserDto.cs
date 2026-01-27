@@ -14,5 +14,8 @@ namespace TechnicalTask.BusinessLogic.DTOs.AccountDtos
         [Required]
         public string Password { get; set; }
 
+        // RememberMe flag for persistent login
+        public bool RememberMe { get; set; }
+
     }
 }

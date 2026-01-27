@@ -1,0 +1,119 @@
+@model TechnicalTask.BusinessLogic.DTOs.AccountDtos.LoginUserDto
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-container auth-login-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">DORGHAM</h1>
+            <p class="auth-subtitle">Welcome back, champion!</p>
+        </div>
+
+       @*  @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        } *@
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Count > 0)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @Html.ValidationSummary()
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <form method="post" class="auth-form" novalidate id="loginForm">
+            <div class="form-group">
+                <label asp-for="UserNameOrEmail" class="form-label">
+                    <i class="fas fa-envelope me-2"></i>Email or Username
+                </label>
+                <input asp-for="UserNameOrEmail" class="form-control form-control-lg" placeholder="Enter your email or username" autocomplete="username" required />
+                <span asp-validation-for="UserNameOrEmail" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">
+                    <i class="fas fa-lock me-2"></i>Password
+                </label>
+                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="Enter your password" autocomplete="current-password" required />
+                <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="form-check form-check-custom mb-3">
+                <input asp-for="RememberMe" id="rememberMe" class="form-check-input" type="checkbox" />
+                <label class="form-check-label" for="rememberMe">
+                    Remember me for 30 days
+                </label>
+            </div>
+
+            <div class="d-grid gap-2 mb-4">
+                <button type="submit" class="btn btn-primary btn-lg btn-submit" id="submitBtn" disabled>
+                    <i class="fas fa-sign-in-alt me-2"></i>Login Now
+                </button>
+            </div>
+
+            <div class="auth-divider">
+                <span>or</span>
+            </div>
+
+            <div class="auth-secondary-action">
+                <p class="mb-0">
+                    <i class="fas fa-lock me-1"></i>
+                    <a asp-action="ForgotPassword" class="auth-link">Forgot your password?</a>
+                </p>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <p class="mb-0">
+                Don't have an account?
+                <a asp-action="Register" class="auth-link auth-link-bold">
+                    <strong>Join Now</strong> <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/auth-forms.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('loginForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const rememberCheckbox = document.getElementById('rememberMe');
+
+            function validateForm() {
+                const inputs = form.querySelectorAll('input[required]');
+                let isValid = true;
+
+                inputs.forEach(input => {
+                    if (!input.value) {
+                        isValid = false;
+                    }
+                });
+
+                submitBtn.disabled = !isValid;
+            }
+
+            form.addEventListener('change', validateForm);
+            form.addEventListener('input', validateForm);
+
+            form.addEventListener('submit', function(e) {
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    form.classList.add('was-validated');
+                }
+            });
+        });
+    </script>
+}

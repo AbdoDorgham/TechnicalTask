@@ -11,11 +11,8 @@ namespace TechnicalTask.BusinessLogic.Entities.Buiseness
 {
     public class Customer : BaseEntity
     {
-        [MaxLength(20)]
-        public string FirstName { get; set; }
-
-        [MaxLength(20)]
-        public string LastName { get; set; }
+        [MaxLength(50)]
+        public string FullName { get; set; }
 
         [MaxLength(50)]
         public string Address { get; set; }

@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- Hero Slider Section -->
+<section class="hero-slider-container">
+    <div class="hero-slider">
+        <!-- Slide 1: Push Your Limits -->
+        <div class="hero-slide active" style="background-image: url('/Images/home/slider_1.jpeg');">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 class="hero-headline">PUSH YOUR LIMITS</h1>
+                <p class="hero-subheadline">Transform your body, elevate your mind</p>
+                <a href="#" class="hero-cta-btn">Start Your Journey</a>
+            </div>
+        </div>
+
+        <!-- Slide 2: Train Hard. Stay Strong -->
+        <div class="hero-slide" style="background-image: url('/Images/home/slider_2.jpeg');">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 class="hero-headline">TRAIN HARD. STAY STRONG.</h1>
+                <p class="hero-subheadline">Join our community of warriors</p>
+                <a href="#" class="hero-cta-btn">Join Now</a>
+            </div>
+        </div>
+
+        <!-- Slide 3: Your Journey Starts Here -->
+        <div class="hero-slide" style="background-image: url('/Images/home/slider_3.jpeg');">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 class="hero-headline">YOUR JOURNEY STARTS HERE</h1>
+                <p class="hero-subheadline">Achieve the strength you deserve</p>
+                <a href="#" class="hero-cta-btn">Get Started</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slider Controls -->
+    <div class="hero-controls">
+        <button class="hero-nav-btn hero-nav-prev" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="hero-nav-btn hero-nav-next" aria-label="Next slide">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Slider Indicators -->
+    <div class="hero-indicators">
+        <button class="hero-indicator active" data-slide="0" aria-label="Go to slide 1"></button>
+        <button class="hero-indicator" data-slide="1" aria-label="Go to slide 2"></button>
+        <button class="hero-indicator" data-slide="2" aria-label="Go to slide 3"></button>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/hero-slider.js"></script>
+}

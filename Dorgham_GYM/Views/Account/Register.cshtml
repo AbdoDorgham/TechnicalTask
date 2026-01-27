@@ -1,0 +1,237 @@
+@model TechnicalTask.BusinessLogic.DTOs.CustomerDtos.RegisterCustomerDto
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-container auth-register-container">
+    <div class="auth-card auth-card-register">
+        <div class="auth-header">
+            <h1 class="auth-title">JOIN DORGHAM</h1>
+            <p class="auth-subtitle">Start your fitness journey today</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Count > 0)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong>Please fix the following errors:</strong>
+                @Html.ValidationSummary()
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <form method="post" class="auth-form" novalidate id="registerForm">
+            <div class="form-columns">
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="UserName" class="form-label">
+                            <i class="fas fa-user me-1"></i>Username
+                        </label>
+                        <input asp-for="UserName" class="form-control form-control-lg" placeholder="johndoe" required maxlength="40" />
+                        <span asp-validation-for="UserName" class="invalid-feedback d-block"></span>
+                        <small class="form-text text-muted">Max 40 characters</small>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="FullName" class="form-label">
+                            <i class="fas fa-id-card me-1"></i>Full Name
+                        </label>
+                        <input asp-for="FullName" class="form-control form-control-lg" placeholder="John Doe" required maxlength="50" />
+                        <span asp-validation-for="FullName" class="invalid-feedback d-block"></span>
+                        <small class="form-text text-muted">Max 50 characters</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-columns">
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="Email" class="form-label">
+                            <i class="fas fa-envelope me-1"></i>Email Address
+                        </label>
+                        <input asp-for="Email" type="email" class="form-control form-control-lg" placeholder="your.email@example.com" autocomplete="email" required />
+                        <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                        <small class="form-text text-muted">We'll never share your email</small>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="Address" class="form-label">
+                            <i class="fas fa-map-marker-alt me-1"></i>Address
+                        </label>
+                        <input asp-for="Address" class="form-control form-control-lg" placeholder="123 Main St, City, Country" required />
+                        <span asp-validation-for="Address" class="invalid-feedback d-block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-columns">
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="PhoneNumber" class="form-label">
+                            <i class="fas fa-phone me-1"></i>Phone Number
+                        </label>
+                        <input asp-for="PhoneNumber" class="form-control form-control-lg" placeholder="01234567890" autocomplete="tel" required />
+                        <span asp-validation-for="PhoneNumber" class="invalid-feedback d-block"></span>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="Gender" class="form-label">
+                            <i class="fas fa-venus-mars me-1"></i>Gender
+                        </label>
+                        <select asp-for="Gender" class="form-select form-select-lg">
+                            <option value="">-- Select Gender --</option>
+                            <option value="0">Male</option>
+                            <option value="1">Female</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="invalid-feedback d-block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-columns">
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <input asp-for="Password" id="Password" type="password" class="form-control form-control-lg" placeholder="Create a strong password" autocomplete="new-password" required />
+                        <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-group">
+                        <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                        <input asp-for="ConfirmPassword" id="ConfirmPassword" type="password" class="form-control form-control-lg" placeholder="Re-enter your password" autocomplete="new-password" required />
+                        <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
+                        <div id="passwordMismatch" class="invalid-feedback" style="display:none;">Passwords do not match.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-columns form-columns-full">
+                <div class="password-requirements">
+                    <small class="d-block"><strong>Password must contain:</strong></small>
+                    <ul class="password-checklist">
+                        <li data-requirement="length"><i class="fas fa-circle me-1"></i>At least 8 characters</li>
+                        <li data-requirement="uppercase"><i class="fas fa-circle me-1"></i>At least one uppercase letter (A-Z)</li>
+                        <li data-requirement="lowercase"><i class="fas fa-circle me-1"></i>At least one lowercase letter (a-z)</li>
+                        <li data-requirement="digit"><i class="fas fa-circle me-1"></i>At least one number (0-9)</li>
+                        <li data-requirement="special"><i class="fas fa-circle me-1"></i>At least one special character</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="form-check form-check-custom">
+                <input class="form-check-input" type="checkbox" id="agreeTerms" name="agreeTerms" required>
+                <label class="form-check-label" for="agreeTerms">
+                    I agree to the <a href="#" class="auth-link">Terms of Service</a> and <a href="#" class="auth-link">Privacy Policy</a>
+                </label>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg btn-submit" id="submitBtn" disabled>
+                    <i class="fas fa-user-plus me-2"></i>Create My Account
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <p class="mb-0">
+                Already a member?
+                <a asp-action="Login" class="auth-link auth-link-bold">
+                    <strong>Login here</strong> <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/auth-forms.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('registerForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const pwd = document.getElementById('Password');
+            const pwdConfirm = document.getElementById('ConfirmPassword');
+            const mismatch = document.getElementById('passwordMismatch');
+            const agreeTerms = document.getElementById('agreeTerms');
+
+            function checkPasswordMatch() {
+                if (!pwd.value || !pwdConfirm.value) {
+                    mismatch.style.display = 'none';
+                    pwdConfirm.classList.remove('is-invalid');
+                    return false;
+                }
+
+                if (pwd.value !== pwdConfirm.value) {
+                    mismatch.style.display = 'block';
+                    pwdConfirm.classList.add('is-invalid');
+                    return false;
+                }
+                mismatch.style.display = 'none';
+                pwdConfirm.classList.remove('is-invalid');
+                return true;
+            }
+
+            function validateForm() {
+                let isValid = form.checkValidity();
+
+                // Check required inputs other than password fields
+                const inputs = form.querySelectorAll('input[required], select[required]');
+                inputs.forEach(input => {
+                    if (input.type === 'checkbox') {
+                        if (!input.checked) isValid = false;
+                    } else if (!input.value) {
+                        isValid = false;
+                    }
+                });
+
+                // Enforce password match
+                const passwordsMatch = checkPasswordMatch();
+                if (!passwordsMatch) isValid = false;
+
+                // Require terms to be checked explicitly
+                if (!agreeTerms.checked) isValid = false;
+
+                submitBtn.disabled = !isValid;
+            }
+
+            // Initial validation
+            validateForm();
+
+            form.addEventListener('input', function(e) {
+                validateForm();
+            });
+
+            form.addEventListener('change', function(e) {
+                validateForm();
+            });
+
+            form.addEventListener('submit', function(e) {
+                const passwordsMatch = checkPasswordMatch();
+                if (!form.checkValidity() || !passwordsMatch || !agreeTerms.checked) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    form.classList.add('was-validated');
+                    if (!passwordsMatch) {
+                        mismatch.style.display = 'block';
+                        pwdConfirm.classList.add('is-invalid');
+                    }
+                    if (!agreeTerms.checked) {
+                        // show bootstrap invalid styling for checkbox
+                        agreeTerms.classList.add('is-invalid');
+                    }
+                    return;
+                }
+            });
+        });
+    </script>
+}
