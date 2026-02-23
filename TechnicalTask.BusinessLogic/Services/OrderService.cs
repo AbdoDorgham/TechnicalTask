@@ -144,5 +144,38 @@ namespace TechnicalTask.BusinessLogic.Services
             }
         }
 
+        public async Task<Result<DisplayOrderDto>> PlaceOrder(PlaceOrderDto placeOrderDto)
+        {
+            var result = new Result<DisplayOrderDto>(isFail: false);
+            try
+            {
+                if (placeOrderDto == null || placeOrderDto.Items == null || !placeOrderDto.Items.Any())
+                    return result.Fail("Order must contain at least one item");
+
+                var customer = customerService.GetCustomerById(placeOrderDto.CustomerId).ReturnedObj;
+                if (customer is null)
+                    return result.Fail("Customer not found");
+                if (customer.BannedUntil > DateTime.Now)
+                    return result.Fail($"Sorry {customer.UserName}, you are banned from placing orders until {customer.BannedUntil}");
+
+                var totalPrice = placeOrderDto.Items.Sum(i => i.UnitPrice * i.Quantity);
+
+                var order = mapper.Map<Order>(placeOrderDto);
+                order.Title = $"Order - {DateTime.Now:yyyy-MM-dd HH:mm}";
+                order.Details = $"{placeOrderDto.Items.Count} item(s)";
+                order.Price = totalPrice;
+
+                unitOfWork.OrderRepo.Add(order);
+                await unitOfWork.SaveChangesAsync();
+
+                var orderDto = mapper.Map<DisplayOrderDto>(order);
+                return result.Success("Order placed successfully", orderDto);
+            }
+            catch (Exception ex)
+            {
+                return result.Fail(ex.Message);
+            }
+        }
+
     }
 }

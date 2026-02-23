@@ -60,6 +60,12 @@ namespace Dorgham_GYM.Controllers
             HttpContext.Session.SetUserSession(user.Id, user.UserName ?? "", user.Email ?? "");
 
             TempData["SuccessMessage"] = "Logged in successfully!";
+
+            // Redirect admins to Admin Dashboard
+            var roles = await userManager.GetRolesAsync(user);
+            if (roles.Contains("Admin"))
+                return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+
             return RedirectToAction("Index", "Home");
         }
 

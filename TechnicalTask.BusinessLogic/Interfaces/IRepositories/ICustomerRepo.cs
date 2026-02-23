@@ -9,5 +9,7 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IRepositories
 {
     public interface ICustomerRepo : IBaseRepository<Customer>
     {
+        IEnumerable<Customer> GetAllWithUser();
+        Customer GetByIdWithUser(int id);
     }
 }

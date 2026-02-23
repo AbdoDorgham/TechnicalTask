@@ -13,6 +13,7 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IUnitOfWorks
 
         public ICustomerRepo CustomerRepo { get; }
         public IOrderRepo OrderRepo { get; }
+        public IProductRepo ProductRepo { get; }
 
     }
 }

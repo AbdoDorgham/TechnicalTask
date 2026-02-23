@@ -1,0 +1,160 @@
+@model TechnicalTask.BusinessLogic.DTOs.CustomerDtos.DisplayCustomerDto
+@{
+    ViewData["Title"] = $"Customer: {Model?.FullName}";
+    var isBanned = Model != null && Model.BannedUntil > DateTime.Now;
+}
+
+<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+    <a asp-action="Index" class="admin-btn admin-btn-outline">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+    <h1 class="admin-page-title" style="margin:0;">@Model?.FullName</h1>
+    @if (isBanned)
+    {
+        <span class="admin-badge admin-badge-banned" style="font-size:0.85rem;">Banned</span>
+    }
+    else
+    {
+        <span class="admin-badge admin-badge-active" style="font-size:0.85rem;">Active</span>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="admin-alert admin-alert-success">
+        <i class="fas fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="admin-alert admin-alert-error">
+        <i class="fas fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (Model != null)
+{
+    <!-- Customer Info Card -->
+    <div class="admin-card" style="margin-bottom:1.5rem;">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title"><i class="fas fa-user me-2"></i>Customer Information</h2>
+        </div>
+        <div style="padding:1.25rem;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1.25rem;">
+                <div>
+                    <div class="admin-detail-label">Full Name</div>
+                    <div class="admin-detail-value">@(Model.FullName ?? "—")</div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Username</div>
+                    <div class="admin-detail-value">@(Model.UserName ?? "—")</div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Email</div>
+                    <div>
+                        @if (!string.IsNullOrEmpty(Model.Email))
+                        {
+                            <a href="mailto:@Model.Email" style="color:var(--admin-primary); text-decoration:none; font-weight:600;">@Model.Email</a>
+                        }
+                        else
+                        {
+                            <span class="admin-detail-value">—</span>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Phone</div>
+                    <div>
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <a href="tel:@Model.PhoneNumber" style="color:var(--admin-primary); text-decoration:none; font-weight:600;">@Model.PhoneNumber</a>
+                        }
+                        else
+                        {
+                            <span class="admin-detail-value">—</span>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Address</div>
+                    <div class="admin-detail-value">@(Model.Address ?? "—")</div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Gender</div>
+                    <div class="admin-detail-value">
+                        @(Model.Gender == 0 ? "Male" : Model.Gender == 1 ? "Female" : "Other")
+                    </div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Total Orders</div>
+                    <div class="admin-detail-value">@Model.OrderCount</div>
+                </div>
+                <div>
+                    <div class="admin-detail-label">Ban Count</div>
+                    <div class="admin-detail-value">@Model.BannedCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ban Status Card -->
+    <div class="admin-card" style="margin-bottom:1.5rem;">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title"><i class="fas fa-shield-alt me-2"></i>Ban Status</h2>
+        </div>
+        <div style="padding:1.25rem;">
+            @if (isBanned)
+            {
+                <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                    <div>
+                        <span class="admin-badge admin-badge-banned" style="font-size:0.85rem;">Currently Banned</span>
+                        <p style="margin:0.5rem 0 0; color:var(--admin-text-muted); font-size:0.875rem;">
+                            Banned until: <strong style="color:var(--admin-text);">@Model.BannedUntil.ToString("MMMM dd, yyyy - hh:mm tt")</strong>
+                        </p>
+                    </div>
+                    <form asp-action="Unban" asp-route-id="@Model.Id" method="post" style="margin-left:auto;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="admin-btn admin-btn-success">
+                            <i class="fas fa-unlock"></i> Unban Customer
+                        </button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                    <div>
+                        <span class="admin-badge admin-badge-active" style="font-size:0.85rem;">Active</span>
+                        <p style="margin:0.5rem 0 0; color:var(--admin-text-muted); font-size:0.875rem;">
+                            This customer is not currently banned.
+                        </p>
+                    </div>
+                    <div style="margin-left:auto; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <form asp-action="Ban" asp-route-id="@Model.Id" asp-route-hours="6" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger"
+                                    onclick="return confirm('Ban this customer for 6 hours?');">
+                                <i class="fas fa-ban"></i> Ban 6h
+                            </button>
+                        </form>
+                        <form asp-action="Ban" asp-route-id="@Model.Id" asp-route-hours="24" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger"
+                                    onclick="return confirm('Ban this customer for 24 hours?');">
+                                <i class="fas fa-ban"></i> Ban 24h
+                            </button>
+                        </form>
+                        <form asp-action="Ban" asp-route-id="@Model.Id" asp-route-hours="168" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger"
+                                    onclick="return confirm('Ban this customer for 7 days?');">
+                                <i class="fas fa-ban"></i> Ban 7d
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

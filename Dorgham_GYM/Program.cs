@@ -12,7 +12,7 @@ namespace Dorgham_GYM
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +20,12 @@ namespace Dorgham_GYM
             // SECTION 1: MVC FRAMEWORK & VIEWS
             // ============================================================
             builder.Services.AddControllersWithViews();
+
+            // Anti-Forgery configuration for AJAX requests
+            builder.Services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "RequestVerificationToken";
+            });
 
             // ============================================================
             // SECTION 2: SESSION MANAGEMENT (MVC-Focused Authentication)
@@ -98,6 +104,8 @@ namespace Dorgham_GYM
             builder.Services.AddScoped<IAccountService, AccountService>();
             builder.Services.AddScoped<IOrderService, OrderService>();
             builder.Services.AddScoped<ICustomerService, CustomerService>();
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             // ============================================================
@@ -135,8 +143,43 @@ namespace Dorgham_GYM
             app.UseStaticFiles();
 
             app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
+
+            app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
+
+            // ============================================================
+            // SEED ADMIN ROLE & USER
+            // ============================================================
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+                if (!await roleManager.RoleExistsAsync("Admin"))
+                    await roleManager.CreateAsync(new IdentityRole<int>("Admin"));
+
+                if (!await roleManager.RoleExistsAsync("Customer"))
+                    await roleManager.CreateAsync(new IdentityRole<int>("Customer"));
+
+                var adminEmail = "abdodorgham257@gmail.com";
+                var adminUser = await userManager.FindByEmailAsync(adminEmail);
+                if (adminUser == null)
+                {
+                    adminUser = new ApplicationUser
+                    {
+                        UserName = "AdminAbdo",
+                        Email = adminEmail,
+                        EmailConfirmed = true
+                    };
+                    await userManager.CreateAsync(adminUser, "Abdo257$");
+                }
+
+                if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+            }
 
             // ============================================================
             // START APPLICATION

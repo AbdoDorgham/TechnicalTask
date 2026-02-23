@@ -1,0 +1,107 @@
+@model IEnumerable<TechnicalTask.BusinessLogic.DTOs.DashboardDtos.AdminOrderSummaryDto>
+@{
+    ViewData["Title"] = "Order Management";
+    var currentStatus = ViewBag.CurrentStatus as string;
+}
+
+<h1 class="admin-page-title">Order Management</h1>
+
+<!-- Filter Tabs -->
+<div class="admin-filter-tabs">
+    <a asp-action="Index"
+       class="admin-filter-tab @(string.IsNullOrEmpty(currentStatus) ? "active" : "")">
+        All Orders
+    </a>
+    <a asp-action="Index" asp-route-status="Pending"
+       class="admin-filter-tab @(currentStatus == "Pending" ? "active" : "")">
+        <i class="fas fa-clock me-1"></i>Pending
+    </a>
+    <a asp-action="Index" asp-route-status="Contacted"
+       class="admin-filter-tab @(currentStatus == "Contacted" ? "active" : "")">
+        <i class="fas fa-phone-alt me-1"></i>Contacted
+    </a>
+</div>
+
+<div class="admin-card">
+    @if (Model != null && Model.Any())
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td><strong>@order.Id</strong></td>
+                            <td>@order.CustomerName</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(order.CustomerEmail))
+                                {
+                                    <a href="mailto:@order.CustomerEmail">@order.CustomerEmail</a>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(order.CustomerPhone))
+                                {
+                                    <a href="tel:@order.CustomerPhone">@order.CustomerPhone</a>
+                                }
+                                else
+                                {
+                                    <span style="color: var(--admin-text-muted);">—</span>
+                                }
+                            </td>
+                            <td>@order.ItemCount</td>
+                            <td><strong>$@order.Price.ToString("N2")</strong></td>
+                            <td>
+                                @if (order.Status == "Pending")
+                                {
+                                    <span class="admin-badge admin-badge-pending">Pending</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge admin-badge-contacted">Contacted</span>
+                                }
+                            </td>
+                            <td>@order.CreatedAt?.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@order.Id"
+                                   class="admin-btn admin-btn-sm admin-btn-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="fas fa-receipt"></i>
+            <h3>No orders found</h3>
+            <p>
+                @if (!string.IsNullOrEmpty(currentStatus))
+                {
+                    <text>No @currentStatus.ToLower() orders at the moment.</text>
+                }
+                else
+                {
+                    <text>Orders will appear here once customers start placing them.</text>
+                }
+            </p>
+        </div>
+    }
+</div>

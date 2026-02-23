@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "My Basket";
+}
+
+<section class="basket-page-section">
+    <div class="basket-container">
+        <div class="basket-page-header">
+            <h1 class="basket-page-title"><i class="fas fa-shopping-basket me-2"></i>My Basket</h1>
+        </div>
+
+        <div id="basketContent">
+            <!-- Empty state -->
+            <div id="basketEmpty" class="basket-empty" style="display:none;">
+                <i class="fas fa-shopping-basket"></i>
+                <h3>Your basket is empty</h3>
+                <p>Add some products to get started!</p>
+                <a asp-controller="Product" asp-action="Index" class="btn-browse-products">
+                    Browse Products
+                </a>
+            </div>
+
+            <!-- Basket items -->
+            <div id="basketItems" style="display:none;">
+                <div class="basket-items-list" id="basketItemsList">
+                    <!-- Items rendered by JS -->
+                </div>
+
+                <div class="basket-summary">
+                    <div class="basket-summary-row">
+                        <span>Total Items:</span>
+                        <span id="summaryItemCount">0</span>
+                    </div>
+                    <div class="basket-summary-row basket-summary-total">
+                        <span>Total:</span>
+                        <span id="summaryTotal">$0.00</span>
+                    </div>
+
+                    <button class="btn-place-order" id="btnPlaceOrder">
+                        <i class="fas fa-check-circle me-2"></i>Confirm Order
+                    </button>
+
+                    <a asp-controller="Product" asp-action="Index" class="btn-continue-shopping">
+                        <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading overlay -->
+        <div id="orderLoading" class="basket-loading" style="display:none;">
+            <div class="basket-loading-content">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Placing your order...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/basket-page.js"></script>
+}

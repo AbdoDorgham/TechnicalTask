@@ -85,7 +85,7 @@ body {
     background-color: var(--gym-light-bg);
     display: flex;
     flex-direction: column;
-    min-height: auto;
+    min-height: 100vh;
     font-weight: 400;
 }
 
@@ -1073,9 +1073,12 @@ small {
     margin: 0;
 }
 
-.footer-copyright strong {
+.footer-copyright strong a{
     color: var(--gym-gold);
     font-weight: 700;
+}
+.footer-copyright strong a:hover {
+    color: var(--gym-orange);
 }
 
 /* ================================================

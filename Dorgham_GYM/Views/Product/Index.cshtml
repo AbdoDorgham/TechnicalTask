@@ -1,0 +1,33 @@
+@model TechnicalTask.BusinessLogic.DTOs.ProductDtos.PagedProductsDto
+@{
+    ViewData["Title"] = "All Products";
+}
+
+<section class="products-page-section">
+    <div class="container">
+        <div class="products-page-header">
+            <h1 class="products-page-title">Our Products</h1>
+            <p class="products-page-subtitle">Browse our collection of premium fitness products</p>
+        </div>
+
+        @if (Model != null && Model.Products.Any())
+        {
+            <div class="products-grid">
+                @foreach (var product in Model.Products)
+                {
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+
+            @await Html.PartialAsync("_Pagination", Model)
+        }
+        else
+        {
+            <div class="products-empty">
+                <i class="fas fa-box-open"></i>
+                <h3>No Products Available</h3>
+                <p>Check back later for new products!</p>
+            </div>
+        }
+    </div>
+</section>

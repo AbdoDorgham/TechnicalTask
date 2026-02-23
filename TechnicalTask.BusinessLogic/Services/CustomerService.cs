@@ -40,6 +40,38 @@ namespace TechnicalTask.BusinessLogic.Services
             }
         }
 
+        public Result<IEnumerable<DisplayCustomerDto>> GetAllCustomers()
+        {
+            var result = new Result<IEnumerable<DisplayCustomerDto>>(isFail: false);
+            try
+            {
+                var customers = unitOfWork.CustomerRepo.GetAllWithUser();
+                var customersDto = mapper.Map<IEnumerable<DisplayCustomerDto>>(customers);
+                return result.Success(returnedObj: customersDto);
+            }
+            catch (Exception ex)
+            {
+                return result.Fail(ex.Message);
+            }
+        }
+
+        public Result<DisplayCustomerDto> GetCustomerDetails(int id)
+        {
+            var result = new Result<DisplayCustomerDto>(isFail: false);
+            try
+            {
+                var customer = unitOfWork.CustomerRepo.GetByIdWithUser(id);
+                if (customer == null)
+                    return result.Fail("Customer not found");
+                var customerDto = mapper.Map<DisplayCustomerDto>(customer);
+                return result.Success(returnedObj: customerDto);
+            }
+            catch (Exception ex)
+            {
+                return result.Fail(ex.Message);
+            }
+        }
+
         public async Task<Result<UpdateCustomerDto>> Update(UpdateCustomerDto customerDto)
         {
             var result = new Result<UpdateCustomerDto>(isFail: false);
@@ -59,6 +91,49 @@ namespace TechnicalTask.BusinessLogic.Services
                 return result.Fail(ex.Message);
             }
 
+        }
+
+        public async Task<Result<string>> BanCustomer(int id, int hours)
+        {
+            var result = new Result<string>(isFail: false);
+            try
+            {
+                var customer = unitOfWork.CustomerRepo.GetById(id);
+                if (customer == null)
+                    return result.Fail("Customer not found");
+
+                customer.BannedUntil = DateTime.Now.AddHours(hours);
+                customer.BannedCount++;
+                unitOfWork.CustomerRepo.Update(customer);
+                await unitOfWork.SaveChangesAsync();
+
+                return result.Success($"Customer banned for {hours} hours");
+            }
+            catch (Exception ex)
+            {
+                return result.Fail(ex.Message);
+            }
+        }
+
+        public async Task<Result<string>> UnbanCustomer(int id)
+        {
+            var result = new Result<string>(isFail: false);
+            try
+            {
+                var customer = unitOfWork.CustomerRepo.GetById(id);
+                if (customer == null)
+                    return result.Fail("Customer not found");
+
+                customer.BannedUntil = DateTime.MinValue;
+                unitOfWork.CustomerRepo.Update(customer);
+                await unitOfWork.SaveChangesAsync();
+
+                return result.Success("Customer unbanned successfully");
+            }
+            catch (Exception ex)
+            {
+                return result.Fail(ex.Message);
+            }
         }
     }
 }

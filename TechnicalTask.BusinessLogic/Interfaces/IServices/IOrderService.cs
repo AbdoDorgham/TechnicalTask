@@ -17,6 +17,12 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IServices
         public Task<Result<CreateOrderDto>> Add(CreateOrderDto orderDto);
         public Result<IEnumerable<DisplayOrderDto>> GetOrdersByCustomerId(int customerId);
         public Task<Result<string>> Delete(int id, int customerId);
+        public Task<Result<DisplayOrderDto>> PlaceOrder(PlaceOrderDto placeOrderDto);
+
+
+
+
+
 
 
 

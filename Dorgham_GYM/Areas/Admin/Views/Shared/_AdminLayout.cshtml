@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+
+    <!-- Top Bar -->
+    <header class="admin-topbar">
+        <button class="admin-sidebar-toggle d-lg-none" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="admin-topbar-brand">
+            <img src="~/Images/home/logo.png" alt="Logo" class="admin-topbar-logo" />
+            <span class="admin-topbar-title">Admin Dashboard</span>
+        </div>
+        <div class="admin-topbar-right">
+            <span class="admin-topbar-user">
+                <i class="fas fa-user-shield me-1"></i>@User.Identity?.Name
+            </span>
+            <a href="/" class="admin-topbar-link" title="View Site">
+                <i class="fas fa-external-link-alt"></i>
+                <span class="d-none d-sm-inline ms-1">View Site</span>
+            </a>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="admin-topbar-link admin-logout-btn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="d-none d-sm-inline ms-1">Logout</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <nav class="admin-sidebar-nav">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                   class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a asp-area="Admin" asp-controller="OrderManagement" asp-action="Index"
+                   class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "OrderManagement" ? "active" : "")">
+                    <i class="fas fa-receipt"></i>
+                    <span>Orders</span>
+                </a>
+                <a asp-area="Admin" asp-controller="ProductManagement" asp-action="Index"
+                   class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "ProductManagement" ? "active" : "")">
+                    <i class="fas fa-box"></i>
+                    <span>Products</span>
+                </a>
+                <a asp-area="Admin" asp-controller="CustomerManagement" asp-action="Index"
+                   class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "CustomerManagement" ? "active" : "")">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Sidebar overlay for mobile -->
+        <div class="admin-sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

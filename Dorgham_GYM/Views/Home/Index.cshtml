@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
+    var products = ViewBag.Products as TechnicalTask.BusinessLogic.DTOs.ProductDtos.PagedProductsDto;
 }
 
 <!-- Hero Slider Section -->
@@ -11,7 +12,7 @@
             <div class="hero-content">
                 <h1 class="hero-headline">PUSH YOUR LIMITS</h1>
                 <p class="hero-subheadline">Transform your body, elevate your mind</p>
-                <a href="#" class="hero-cta-btn">Start Your Journey</a>
+                <a asp-controller="Account" asp-action="Register" class="hero-cta-btn">Start Your Journey</a>
             </div>
         </div>
 
@@ -21,7 +22,7 @@
             <div class="hero-content">
                 <h1 class="hero-headline">TRAIN HARD. STAY STRONG.</h1>
                 <p class="hero-subheadline">Join our community of warriors</p>
-                <a href="#" class="hero-cta-btn">Join Now</a>
+                <a asp-controller="Account" asp-action="Register" class="hero-cta-btn">Join Now</a>
             </div>
         </div>
 
@@ -31,7 +32,7 @@
             <div class="hero-content">
                 <h1 class="hero-headline">YOUR JOURNEY STARTS HERE</h1>
                 <p class="hero-subheadline">Achieve the strength you deserve</p>
-                <a href="#" class="hero-cta-btn">Get Started</a>
+                <a asp-controller="Account" asp-action="Register" class="hero-cta-btn">Get Started</a>
             </div>
         </div>
     </div>
@@ -51,6 +52,40 @@
         <button class="hero-indicator active" data-slide="0" aria-label="Go to slide 1"></button>
         <button class="hero-indicator" data-slide="1" aria-label="Go to slide 2"></button>
         <button class="hero-indicator" data-slide="2" aria-label="Go to slide 3"></button>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="featured-products-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-subtitle">Discover our premium fitness equipment</p>
+        </div>
+
+        @if (products != null && products.Products.Any())
+        {
+            <div class="products-grid">
+                @foreach (var product in products.Products)
+                {
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+
+            <div class="section-cta">
+                <a asp-controller="Product" asp-action="Index" class="btn-view-all">
+                    View All Products <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="products-empty">
+                <i class="fas fa-box-open"></i>
+                <h3>No Products Available</h3>
+                <p>Check back later for new products!</p>
+            </div>
+        }
     </div>
 </section>
 

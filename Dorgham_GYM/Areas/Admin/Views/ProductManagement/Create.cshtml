@@ -1,0 +1,59 @@
+@model TechnicalTask.BusinessLogic.DTOs.ProductDtos.CreateProductDto
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;">
+    <a asp-action="Index" class="admin-btn admin-btn-outline">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+    <h1 class="admin-page-title" style="margin:0;">Add Product</h1>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="admin-alert admin-alert-error">
+        <i class="fas fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="admin-card">
+    <div style="padding:1.5rem;">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="admin-form-group">
+                <label asp-for="Name" class="admin-form-label">Product Name *</label>
+                <input asp-for="Name" class="admin-form-input" placeholder="Enter product name" />
+                <span asp-validation-for="Name" class="admin-form-error"></span>
+            </div>
+
+            <div class="admin-form-group">
+                <label asp-for="Description" class="admin-form-label">Description</label>
+                <textarea asp-for="Description" class="admin-form-input admin-form-textarea" rows="4" placeholder="Enter product description"></textarea>
+                <span asp-validation-for="Description" class="admin-form-error"></span>
+            </div>
+
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label asp-for="Price" class="admin-form-label">Price ($) *</label>
+                    <input asp-for="Price" type="number" step="0.01" min="0.01" class="admin-form-input" placeholder="0.00" />
+                    <span asp-validation-for="Price" class="admin-form-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="ImageUrl" class="admin-form-label">Image URL</label>
+                    <input asp-for="ImageUrl" class="admin-form-input" placeholder="https://example.com/image.jpg" />
+                    <span asp-validation-for="ImageUrl" class="admin-form-error"></span>
+                </div>
+            </div>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="admin-btn admin-btn-primary">
+                    <i class="fas fa-plus me-1"></i> Create Product
+                </button>
+                <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

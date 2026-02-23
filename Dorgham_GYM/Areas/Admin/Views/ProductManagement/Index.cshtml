@@ -1,0 +1,118 @@
+@model TechnicalTask.BusinessLogic.DTOs.ProductDtos.PagedProductsDto
+@{
+    ViewData["Title"] = "Product Management";
+}
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+    <h1 class="admin-page-title" style="margin:0;">Product Management</h1>
+    <a asp-action="Create" class="admin-btn admin-btn-primary">
+        <i class="fas fa-plus"></i> Add Product
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="admin-alert admin-alert-success">
+        <i class="fas fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="admin-alert admin-alert-error">
+        <i class="fas fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="admin-card">
+    @if (Model != null && Model.Products.Any())
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name"
+                                         style="width:48px; height:48px; object-fit:cover; border-radius:6px;" />
+                                }
+                                else
+                                {
+                                    <div style="width:48px; height:48px; background:#f1f5f9; border-radius:6px; display:flex; align-items:center; justify-content:center;">
+                                        <i class="fas fa-image" style="color:#94a3b8;"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td><strong>@product.Name</strong></td>
+                            <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                @(product.Description?.Length > 60 ? product.Description.Substring(0, 60) + "..." : product.Description)
+                            </td>
+                            <td><strong>$@product.Price.ToString("N2")</strong></td>
+                            <td>
+                                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                    <a asp-action="Edit" asp-route-id="@product.Id"
+                                       class="admin-btn admin-btn-sm admin-btn-outline">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@product.Id" method="post"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="admin-pagination">
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" class="admin-page-link">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-action="Index" asp-route-page="@i"
+                       class="admin-page-link @(i == Model.CurrentPage ? "active" : "")">@i</a>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" class="admin-page-link">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="fas fa-box"></i>
+            <h3>No products yet</h3>
+            <p>Click "Add Product" to create your first product.</p>
+        </div>
+    }
+</div>

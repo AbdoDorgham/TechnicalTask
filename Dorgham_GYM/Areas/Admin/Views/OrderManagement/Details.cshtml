@@ -1,0 +1,156 @@
+@model TechnicalTask.BusinessLogic.DTOs.DashboardDtos.AdminOrderDetailDto
+@{
+    ViewData["Title"] = $"Order #{Model?.Id}";
+}
+
+<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+    <a asp-action="Index" class="admin-btn admin-btn-outline">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+    <h1 class="admin-page-title" style="margin:0;">Order #@Model?.Id</h1>
+    @if (Model?.Status == "Pending")
+    {
+        <span class="admin-badge admin-badge-pending" style="font-size:0.85rem;">Pending</span>
+    }
+    else
+    {
+        <span class="admin-badge admin-badge-contacted" style="font-size:0.85rem;">Contacted</span>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div style="background:#d1fae5; color:#065f46; padding:0.75rem 1rem; border-radius:8px; margin-bottom:1rem; font-weight:600;">
+        <i class="fas fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div style="background:#fee2e2; color:#991b1b; padding:0.75rem 1rem; border-radius:8px; margin-bottom:1rem; font-weight:600;">
+        <i class="fas fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (Model != null)
+{
+    <div style="display:grid; grid-template-columns:1fr; gap:1.5rem;">
+        @* On desktop: 2 columns *@
+        <div style="display:grid; grid-template-columns:1fr; gap:1.5rem;">
+
+            <!-- Customer Info Card -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2 class="admin-card-title"><i class="fas fa-user me-2"></i>Customer Information</h2>
+                </div>
+                <div style="padding:1.25rem;">
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
+                        <div>
+                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Name</div>
+                            <div style="font-weight:600;">@(Model.CustomerName ?? "—")</div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Email</div>
+                            <div>
+                                @if (!string.IsNullOrEmpty(Model.CustomerEmail))
+                                {
+                                    <a href="mailto:@Model.CustomerEmail" style="color:var(--admin-primary); text-decoration:none;">@Model.CustomerEmail</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Phone</div>
+                            <div>
+                                @if (!string.IsNullOrEmpty(Model.CustomerPhone))
+                                {
+                                    <a href="tel:@Model.CustomerPhone" style="color:var(--admin-primary); text-decoration:none;">@Model.CustomerPhone</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Order Date</div>
+                            <div style="font-weight:600;">@Model.CreatedAt?.ToString("MMMM dd, yyyy - hh:mm tt")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items Card -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2 class="admin-card-title"><i class="fas fa-shopping-basket me-2"></i>Order Items</h2>
+                </div>
+                @if (Model.Items.Any())
+                {
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Unit Price</th>
+                                    <th>Qty</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div style="display:flex; align-items:center; gap:0.75rem;">
+                                                @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                                {
+                                                    <img src="@item.ProductImageUrl" alt="" style="width:40px; height:40px; object-fit:cover; border-radius:6px;" />
+                                                }
+                                                <span style="font-weight:600;">@item.ProductName</span>
+                                            </div>
+                                        </td>
+                                        <td>$@item.UnitPrice.ToString("N2")</td>
+                                        <td>@item.Quantity</td>
+                                        <td><strong>$@item.Subtotal.ToString("N2")</strong></td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" style="text-align:right; font-weight:700;">Total:</td>
+                                    <td style="font-weight:700; font-size:1.1rem; color:var(--admin-primary);">$@Model.Price.ToString("N2")</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-empty">
+                        <p>No items in this order.</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Actions Card -->
+            @if (Model.Status == "Pending")
+            {
+                <div class="admin-card">
+                    <div style="padding:1.25rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                        <span style="font-weight:600;">Mark this order as contacted?</span>
+                        <form asp-action="MarkContacted" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="admin-btn admin-btn-success">
+                                <i class="fas fa-phone-alt"></i> Mark as Contacted
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

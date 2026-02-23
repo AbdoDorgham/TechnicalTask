@@ -15,6 +15,7 @@ namespace TechnicalTask.DataAccess.UnitOfWorks
         private readonly ApplicationDBContext context;
         private readonly ICustomerRepo customerRepo;
         private readonly IOrderRepo orderRepo;
+        private readonly IProductRepo productRepo;
 
 
         public UnitOfWork(ApplicationDBContext context)
@@ -24,6 +25,7 @@ namespace TechnicalTask.DataAccess.UnitOfWorks
        
         public ICustomerRepo CustomerRepo => customerRepo ?? new CustomerRepo(context);
         public IOrderRepo OrderRepo => orderRepo ?? new OrderRepo(context);
+        public IProductRepo ProductRepo => productRepo ?? new ProductRepo(context);
 
 
 

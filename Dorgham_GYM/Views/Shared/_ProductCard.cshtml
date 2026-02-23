@@ -1,0 +1,38 @@
+@model TechnicalTask.BusinessLogic.DTOs.ProductDtos.DisplayProductDto
+
+<div class="product-card">
+    <div class="product-card-image">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+        }
+        else
+        {
+            <div class="product-card-placeholder">
+                <i class="fas fa-dumbbell"></i>
+            </div>
+        }
+    </div>
+    <div class="product-card-body">
+        <h3 class="product-card-title">@Model.Name</h3>
+        <p class="product-card-description">
+            @if (Model.Description?.Length > 80)
+            {
+                @(Model.Description.Substring(0, 80) + "...")
+            }
+            else
+            {
+                @Model.Description
+            }
+        </p>
+        <div class="product-card-footer">
+            <span class="product-card-price">$@Model.Price.ToString("N2")</span>
+            @if (User?.Identity?.IsAuthenticated == true)
+            {
+                <button class="btn-add-to-basket" data-product-id="@Model.Id" data-product-name="@Model.Name" data-product-price="@Model.Price">
+                    <i class="fas fa-shopping-basket me-1"></i>Add
+                </button>
+            }
+        </div>
+    </div>
+</div>
