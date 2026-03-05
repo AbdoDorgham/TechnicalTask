@@ -445,6 +445,38 @@
     color: var(--gym-white, #fff);
 }
 
+/* Discount hint on product card */
+.product-card-discount-hint {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #fbbf24;
+    padding: 0.375rem 0.75rem 0.75rem;
+    opacity: 0.85;
+}
+
+.product-card-discount-hint a {
+    color: #d85517;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Discount hint on product details page */
+.product-details-discount-hint {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: #fbbf24;
+    max-width: 300px;
+}
+
+.product-details-discount-hint a {
+    color: #d85517;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
 .btn-back-to-products {
     display: inline-flex;
     align-items: center;

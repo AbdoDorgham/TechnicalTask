@@ -56,20 +56,43 @@ namespace TechnicalTask.BusinessLogic.MapperConfigration
             CreateMap<BasketItemDto, OrderItem>().ReverseMap();
             CreateMap<PlaceOrderDto, Order>()
                 .ForMember(dest => dest.OrderItems, opt => opt.MapFrom(src => src.Items))
+                .ForMember(dest => dest.GuestName, opt => opt.MapFrom(src => src.GuestName))
+                .ForMember(dest => dest.GuestEmail, opt => opt.MapFrom(src => src.GuestEmail))
+                .ForMember(dest => dest.GuestPhone, opt => opt.MapFrom(src => src.GuestPhone))
                 .ReverseMap();
 
             // Admin dashboard mappings
             CreateMap<Order, AdminOrderSummaryDto>()
-                .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.FullName : ""))
-                .ForMember(dest => dest.CustomerEmail, opt => opt.MapFrom(src => src.Customer != null && src.Customer.User != null ? src.Customer.User.Email : ""))
-                .ForMember(dest => dest.CustomerPhone, opt => opt.MapFrom(src => src.Customer != null && src.Customer.User != null ? src.Customer.User.PhoneNumber : ""))
+                .ForMember(dest => dest.IsGuest, opt => opt.MapFrom(src => src.CustomerId == null))
+                .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src =>
+                    src.CustomerId != null
+                        ? (src.Customer != null ? src.Customer.FullName : "")
+                        : (src.GuestName ?? "")))
+                .ForMember(dest => dest.CustomerEmail, opt => opt.MapFrom(src =>
+                    src.CustomerId != null
+                        ? (src.Customer != null && src.Customer.User != null ? src.Customer.User.Email : "")
+                        : (src.GuestEmail ?? "")))
+                .ForMember(dest => dest.CustomerPhone, opt => opt.MapFrom(src =>
+                    src.CustomerId != null
+                        ? (src.Customer != null && src.Customer.User != null ? src.Customer.User.PhoneNumber : "")
+                        : (src.GuestPhone ?? "")))
                 .ForMember(dest => dest.ItemCount, opt => opt.MapFrom(src => src.OrderItems != null ? src.OrderItems.Count : 0))
                 .ReverseMap();
 
             CreateMap<Order, AdminOrderDetailDto>()
-                .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.FullName : ""))
-                .ForMember(dest => dest.CustomerEmail, opt => opt.MapFrom(src => src.Customer != null && src.Customer.User != null ? src.Customer.User.Email : ""))
-                .ForMember(dest => dest.CustomerPhone, opt => opt.MapFrom(src => src.Customer != null && src.Customer.User != null ? src.Customer.User.PhoneNumber : ""))
+                .ForMember(dest => dest.IsGuest, opt => opt.MapFrom(src => src.CustomerId == null))
+                .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src =>
+                    src.CustomerId != null
+                        ? (src.Customer != null ? src.Customer.FullName : "")
+                        : (src.GuestName ?? "")))
+                .ForMember(dest => dest.CustomerEmail, opt => opt.MapFrom(src =>
+                    src.CustomerId != null
+                        ? (src.Customer != null && src.Customer.User != null ? src.Customer.User.Email : "")
+                        : (src.GuestEmail ?? "")))
+                .ForMember(dest => dest.CustomerPhone, opt => opt.MapFrom(src =>
+                    src.CustomerId != null
+                        ? (src.Customer != null && src.Customer.User != null ? src.Customer.User.PhoneNumber : "")
+                        : (src.GuestPhone ?? "")))
                 .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.OrderItems))
                 .ReverseMap();
 

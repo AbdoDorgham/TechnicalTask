@@ -9,8 +9,12 @@ namespace TechnicalTask.BusinessLogic.DTOs.OrderDtos
 {
     public class PlaceOrderDto
     {
-        [Required]
-        public int CustomerId { get; set; }
+        public int? CustomerId { get; set; }
+
+        // Guest info — required when CustomerId is null
+        public string GuestName { get; set; }
+        public string GuestEmail { get; set; }
+        public string GuestPhone { get; set; }
 
         [Required]
         [MinLength(1, ErrorMessage = "Order must contain at least one item")]

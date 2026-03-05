@@ -34,6 +34,8 @@ namespace TechnicalTask.BusinessLogic.Services
                     TotalOrders = allOrders.Count(),
                     PendingOrders = allOrders.Count(o => o.Status == "Pending"),
                     ContactedOrders = allOrders.Count(o => o.Status == "Contacted"),
+                    MemberOrders = allOrders.Count(o => o.CustomerId != null),
+                    GuestOrders = allOrders.Count(o => o.CustomerId == null),
                     TotalCustomers = unitOfWork.CustomerRepo.GetAll().Count(),
                     TotalProducts = unitOfWork.ProductRepo.GetTotalCount(),
                     TotalRevenue = allOrders.Sum(o => o.Price),
@@ -49,30 +51,36 @@ namespace TechnicalTask.BusinessLogic.Services
             }
         }
 
-        public Result<IEnumerable<AdminOrderSummaryDto>> GetAllOrders()
+        public Result<PagedOrdersDto> GetPagedOrders(int page, int pageSize, string status = null, string type = null)
         {
-            var result = new Result<IEnumerable<AdminOrderSummaryDto>>(isFail: false);
+            var result = new Result<PagedOrdersDto>(isFail: false);
             try
             {
-                var orders = unitOfWork.OrderRepo.GetAllWithDetails();
-                var ordersDto = mapper.Map<IEnumerable<AdminOrderSummaryDto>>(orders);
-                return result.Success(returnedObj: ordersDto);
-            }
-            catch (Exception ex)
-            {
-                return result.Fail(ex.Message);
-            }
-        }
+                if (page < 1) page = 1;
+                if (pageSize < 1) pageSize = 10;
 
-        public Result<IEnumerable<AdminOrderSummaryDto>> GetOrdersByStatus(string status)
-        {
-            var result = new Result<IEnumerable<AdminOrderSummaryDto>>(isFail: false);
-            try
-            {
-                var orders = unitOfWork.OrderRepo.GetAllWithDetails()
-                    .Where(o => o.Status == status);
-                var ordersDto = mapper.Map<IEnumerable<AdminOrderSummaryDto>>(orders);
-                return result.Success(returnedObj: ordersDto);
+                var allOrders = unitOfWork.OrderRepo.GetAllWithDetails().AsEnumerable();
+
+                if (!string.IsNullOrEmpty(status))
+                    allOrders = allOrders.Where(o => o.Status == status);
+
+                if (type == "Member")
+                    allOrders = allOrders.Where(o => o.CustomerId != null);
+                else if (type == "Guest")
+                    allOrders = allOrders.Where(o => o.CustomerId == null);
+
+                var totalCount = allOrders.Count();
+                var pagedOrders = allOrders.Skip((page - 1) * pageSize).Take(pageSize);
+
+                var dto = new PagedOrdersDto
+                {
+                    Orders = mapper.Map<List<AdminOrderSummaryDto>>(pagedOrders),
+                    CurrentPage = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
+
+                return result.Success(returnedObj: dto);
             }
             catch (Exception ex)
             {

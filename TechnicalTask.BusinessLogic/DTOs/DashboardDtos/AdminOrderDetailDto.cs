@@ -13,10 +13,13 @@ namespace TechnicalTask.BusinessLogic.DTOs.DashboardDtos
         public string Title { get; set; }
         public string Details { get; set; }
         public decimal Price { get; set; }
+        public decimal OriginalPrice { get; set; }
+        public decimal DiscountPercent { get; set; }
         public string Status { get; set; }
         public DateTime? CreatedAt { get; set; }
+        public bool IsGuest { get; set; }
 
-        // Customer info
+        // Customer / guest info
         public string CustomerName { get; set; }
         public string CustomerEmail { get; set; }
         public string CustomerPhone { get; set; }

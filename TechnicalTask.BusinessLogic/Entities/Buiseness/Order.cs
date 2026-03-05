@@ -15,9 +15,21 @@ namespace TechnicalTask.BusinessLogic.Entities.Buiseness
         public string Title { get; set; }
         public string Details { get; set; }
         public decimal Price { get; set; }
+        public decimal OriginalPrice { get; set; }
+        public decimal DiscountPercent { get; set; }
 
         [MaxLength(50)]
         public string Status { get; set; } = "Pending";
+
+        // Guest info (populated when CustomerId is null)
+        [MaxLength(200)]
+        public string GuestName { get; set; }
+
+        [MaxLength(200)]
+        public string GuestEmail { get; set; }
+
+        [MaxLength(50)]
+        public string GuestPhone { get; set; }
 
         [ForeignKey(nameof(Customer))]
         public int? CustomerId { get; set; }

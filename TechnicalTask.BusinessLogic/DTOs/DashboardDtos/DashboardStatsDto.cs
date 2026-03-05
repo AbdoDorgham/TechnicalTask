@@ -11,6 +11,8 @@ namespace TechnicalTask.BusinessLogic.DTOs.DashboardDtos
         public int TotalOrders { get; set; }
         public int PendingOrders { get; set; }
         public int ContactedOrders { get; set; }
+        public int MemberOrders { get; set; }
+        public int GuestOrders { get; set; }
         public int TotalCustomers { get; set; }
         public int TotalProducts { get; set; }
         public decimal TotalRevenue { get; set; }

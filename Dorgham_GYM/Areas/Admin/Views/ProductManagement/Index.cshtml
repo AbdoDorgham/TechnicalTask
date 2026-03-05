@@ -42,7 +42,7 @@
                     @foreach (var product in Model.Products)
                     {
                         <tr>
-                            <td>
+                            <td data-label="Image">
                                 @if (!string.IsNullOrEmpty(product.ImageUrl))
                                 {
                                     <img src="@product.ImageUrl" alt="@product.Name"
@@ -55,11 +55,11 @@
                                     </div>
                                 }
                             </td>
-                            <td><strong>@product.Name</strong></td>
-                            <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <td data-label="Name"><strong>@product.Name</strong></td>
+                            <td data-label="Description" style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                                 @(product.Description?.Length > 60 ? product.Description.Substring(0, 60) + "..." : product.Description)
                             </td>
-                            <td><strong>$@product.Price.ToString("N2")</strong></td>
+                            <td data-label="Price"><strong>$@product.Price.ToString("N2")</strong></td>
                             <td>
                                 <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                                     <a asp-action="Edit" asp-route-id="@product.Id"

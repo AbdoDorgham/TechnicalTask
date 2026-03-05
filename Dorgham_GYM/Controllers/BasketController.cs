@@ -1,5 +1,4 @@
 using Dorgham_GYM.Helpers;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TechnicalTask.BusinessLogic.DTOs.OrderDtos;
@@ -7,7 +6,6 @@ using TechnicalTask.BusinessLogic.Interfaces.IServices;
 
 namespace Dorgham_GYM.Controllers
 {
-    [Authorize]
     public class BasketController : Controller
     {
         private readonly IOrderService _orderService;
@@ -21,6 +19,7 @@ namespace Dorgham_GYM.Controllers
 
         public IActionResult Index()
         {
+            ViewBag.IsLoggedIn = User.Identity?.IsAuthenticated == true;
             return View();
         }
 
@@ -31,16 +30,25 @@ namespace Dorgham_GYM.Controllers
             if (placeOrderDto == null || placeOrderDto.Items == null || !placeOrderDto.Items.Any())
                 return BadRequest(new { isFail = true, message = "Basket is empty" });
 
-            int? userId = null;
-            var claimValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!string.IsNullOrEmpty(claimValue) && int.TryParse(claimValue, out int claimUserId))
-                userId = claimUserId;
-            userId ??= HttpContext.Session.GetUserId();
+            bool isLoggedIn = User.Identity?.IsAuthenticated == true;
 
-            if (userId == null)
-                return Unauthorized(new { isFail = true, message = "Please login first" });
+            if (isLoggedIn)
+            {
+                int? userId = null;
+                var claimValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (!string.IsNullOrEmpty(claimValue) && int.TryParse(claimValue, out int claimUserId))
+                    userId = claimUserId;
+                userId ??= HttpContext.Session.GetUserId();
 
-            placeOrderDto.CustomerId = userId.Value;
+                if (userId == null)
+                    return Unauthorized(new { isFail = true, message = "Please login first" });
+
+                placeOrderDto.CustomerId = userId.Value;
+            }
+            else
+            {
+                placeOrderDto.CustomerId = null;
+            }
 
             // Validate each item's price against the database
             foreach (var item in placeOrderDto.Items)
@@ -57,7 +65,12 @@ namespace Dorgham_GYM.Controllers
             if (result.IsFail)
                 return BadRequest(new { isFail = true, message = result.Message });
 
-            return Ok(new { isFail = false, message = result.Message, orderId = result.ReturnedObj?.Id });
+            return Ok(new {
+                isFail = false,
+                message = result.Message,
+                orderId = result.ReturnedObj?.Id,
+                discount = isLoggedIn ? 2m : 0m
+            });
         }
 
         public IActionResult Confirmation(int orderId)

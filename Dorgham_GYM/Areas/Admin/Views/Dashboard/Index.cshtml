@@ -58,6 +58,20 @@
                 <p>$@Model.TotalRevenue.ToString("N2")</p>
             </div>
         </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon member"><i class="fas fa-user-check"></i></div>
+            <div class="admin-stat-info">
+                <h4>Member Orders</h4>
+                <p>@Model.MemberOrders</p>
+            </div>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon guest"><i class="fas fa-user-secret"></i></div>
+            <div class="admin-stat-info">
+                <h4>Guest Orders</h4>
+                <p>@Model.GuestOrders</p>
+            </div>
+        </div>
     </div>
 
     <!-- Recent Orders -->
@@ -88,11 +102,11 @@
                         @foreach (var order in Model.RecentOrders)
                         {
                             <tr>
-                                <td><strong>@order.Id</strong></td>
-                                <td>@order.CustomerName</td>
-                                <td>@order.ItemCount</td>
-                                <td><strong>$@order.Price.ToString("N2")</strong></td>
-                                <td>
+                                <td data-label="ID"><strong>@order.Id</strong></td>
+                                <td data-label="Customer">@order.CustomerName</td>
+                                <td data-label="Items">@order.ItemCount</td>
+                                <td data-label="Total"><strong>$@order.Price.ToString("N2")</strong></td>
+                                <td data-label="Status">
                                     @if (order.Status == "Pending")
                                     {
                                         <span class="admin-badge admin-badge-pending">Pending</span>
@@ -102,7 +116,7 @@
                                         <span class="admin-badge admin-badge-contacted">Contacted</span>
                                     }
                                 </td>
-                                <td>@order.CreatedAt?.ToString("MMM dd, yyyy")</td>
+                                <td data-label="Date">@order.CreatedAt?.ToString("MMM dd, yyyy")</td>
                                 <td>
                                     <a asp-controller="OrderManagement" asp-action="Details" asp-route-id="@order.Id"
                                        class="admin-btn admin-btn-sm admin-btn-primary">

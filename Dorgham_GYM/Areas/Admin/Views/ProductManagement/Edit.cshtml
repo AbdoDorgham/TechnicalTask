@@ -1,6 +1,10 @@
 @model TechnicalTask.BusinessLogic.DTOs.ProductDtos.UpdateProductDto
 @{
     ViewData["Title"] = "Edit Product";
+    var savedTempPath = ViewBag.TempImagePath as string;
+    var hasNewUpload = !string.IsNullOrEmpty(savedTempPath);
+    var previewSrc = hasNewUpload ? savedTempPath : Model.ImageUrl;
+    var hasAnyImage = !string.IsNullOrEmpty(previewSrc);
 }
 
 <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;">
@@ -19,9 +23,13 @@
 
 <div class="admin-card">
     <div style="padding:1.5rem;">
-        <form asp-action="Edit" method="post">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
             <input asp-for="Id" type="hidden" />
+            <input asp-for="ImageUrl" type="hidden" />
+
+            @* Holds temp path if admin uploads a new image *@
+            <input type="hidden" id="tempImagePath" name="tempImagePath" value="@savedTempPath" />
 
             <div class="admin-form-group">
                 <label asp-for="Name" class="admin-form-label">Product Name *</label>
@@ -43,20 +51,44 @@
                 </div>
 
                 <div class="admin-form-group">
-                    <label asp-for="ImageUrl" class="admin-form-label">Image URL</label>
-                    <input asp-for="ImageUrl" class="admin-form-input" placeholder="https://example.com/image.jpg" />
-                    <span asp-validation-for="ImageUrl" class="admin-form-error"></span>
+                    <label class="admin-form-label">Product Image</label>
+                    <div class="admin-upload-area" id="uploadArea">
+                        <input type="file" name="imageFile" id="imageFile"
+                               accept=".jpg,.jpeg,.png,.webp,.gif"
+                               class="admin-upload-input"
+                               onchange="handleImageUpload(this)" />
+
+                        @if (hasAnyImage)
+                        {
+                            <img id="imagePreview" src="@previewSrc" alt="Current Image" class="admin-upload-preview" />
+                            <div class="admin-upload-placeholder" id="uploadPlaceholder" style="display:none;">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Click to upload new image</span>
+                                <small>JPG, PNG, WEBP, GIF — max 5 MB</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="admin-upload-placeholder" id="uploadPlaceholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Click to upload image</span>
+                                <small>JPG, PNG, WEBP, GIF — max 5 MB</small>
+                            </div>
+                            <img id="imagePreview" src="#" alt="Preview" class="admin-upload-preview" style="display:none;" />
+                        }
+                    </div>
+                    <div id="uploadStatus" style="margin-top:0.375rem; font-size:0.8rem;">
+                        @if (hasNewUpload)
+                        {
+                            <span style="color:#059669;"><i class="fas fa-check-circle me-1"></i> New image ready</span>
+                        }
+                    </div>
+                    <small style="color:var(--admin-text-muted); font-size:0.75rem; margin-top:0.25rem; display:block;">
+                        Leave empty to keep the current image
+                    </small>
+                    <span class="admin-form-error">@Html.ValidationMessage("imageFile")</span>
                 </div>
             </div>
-
-            @if (!string.IsNullOrEmpty(Model.ImageUrl))
-            {
-                <div class="admin-form-group">
-                    <label class="admin-form-label">Current Image Preview</label>
-                    <img src="@Model.ImageUrl" alt="@Model.Name"
-                         style="max-width:200px; max-height:200px; object-fit:cover; border-radius:8px; border:1px solid var(--admin-border);" />
-                </div>
-            }
 
             <div class="admin-form-actions">
                 <button type="submit" class="admin-btn admin-btn-primary">
@@ -67,3 +99,7 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/admin-upload.js"></script>
+}

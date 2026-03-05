@@ -1,9 +1,11 @@
 /**
  * Basket Page JavaScript
- * Renders basket items and handles order placement
+ * Renders basket items and handles order placement (guest + logged-in)
  */
 (function () {
     'use strict';
+
+    var isLoggedIn = false;
 
     function renderBasketPage() {
         var basket = window.GymBasket.getBasket();
@@ -50,18 +52,24 @@
 
     function updateSummary(basket) {
         var countEl = document.getElementById('summaryItemCount');
+        var subtotalEl = document.getElementById('summarySubtotal');
+        var discountEl = document.getElementById('summaryDiscount');
         var totalEl = document.getElementById('summaryTotal');
-        if (!countEl || !totalEl) return;
 
         var totalItems = 0;
-        var totalPrice = 0;
+        var subtotal = 0;
         for (var i = 0; i < basket.length; i++) {
             totalItems += basket[i].quantity;
-            totalPrice += basket[i].price * basket[i].quantity;
+            subtotal += basket[i].price * basket[i].quantity;
         }
 
-        countEl.textContent = totalItems;
-        totalEl.textContent = '$' + totalPrice.toFixed(2);
+        var discountAmount = isLoggedIn ? subtotal * 0.02 : 0;
+        var finalTotal = subtotal - discountAmount;
+
+        if (countEl) countEl.textContent = totalItems;
+        if (subtotalEl) subtotalEl.textContent = '$' + subtotal.toFixed(2);
+        if (discountEl) discountEl.textContent = '-$' + discountAmount.toFixed(2);
+        if (totalEl) totalEl.textContent = '$' + finalTotal.toFixed(2);
     }
 
     function escapeHtml(text) {
@@ -71,7 +79,6 @@
     }
 
     function handleItemActions(e) {
-        // Increase / Decrease
         var qtyBtn = e.target.closest('.basket-qty-btn');
         if (qtyBtn) {
             var id = parseInt(qtyBtn.dataset.id);
@@ -93,7 +100,6 @@
             return;
         }
 
-        // Remove
         var removeBtn = e.target.closest('.basket-item-remove');
         if (removeBtn) {
             var removeId = parseInt(removeBtn.dataset.id);
@@ -107,9 +113,11 @@
         var basket = window.GymBasket.getBasket();
         if (basket.length === 0) return;
 
-        var items = [];
+        // Build payload
+        var payload = { customerId: 0, items: [] };
+
         for (var i = 0; i < basket.length; i++) {
-            items.push({
+            payload.items.push({
                 productId: basket[i].id,
                 productName: basket[i].name,
                 quantity: basket[i].quantity,
@@ -117,15 +125,31 @@
             });
         }
 
+        // If guest, collect and validate form fields
+        if (!isLoggedIn) {
+            var nameEl = document.getElementById('guestName');
+            var emailEl = document.getElementById('guestEmail');
+            var phoneEl = document.getElementById('guestPhone');
+
+            var guestName = nameEl ? nameEl.value.trim() : '';
+            var guestEmail = emailEl ? emailEl.value.trim() : '';
+            var guestPhone = phoneEl ? phoneEl.value.trim() : '';
+
+            if (!guestName) { showError('Please enter your name.'); if (nameEl) nameEl.focus(); return; }
+            if (!guestEmail) { showError('Please enter your email.'); if (emailEl) emailEl.focus(); return; }
+            if (!guestPhone) { showError('Please enter your phone number.'); if (phoneEl) phoneEl.focus(); return; }
+
+            payload.guestName = guestName;
+            payload.guestEmail = guestEmail;
+            payload.guestPhone = guestPhone;
+            payload.customerId = null;
+        }
+
         var loadingEl = document.getElementById('orderLoading');
         var btnEl = document.getElementById('btnPlaceOrder');
         if (loadingEl) loadingEl.style.display = 'flex';
         if (btnEl) btnEl.disabled = true;
 
-        var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
-        var tokenValue = tokenEl ? tokenEl.value : '';
-
-        // Get token from a meta tag or cookie for AJAX
         var token = getAntiForgeryToken();
 
         fetch('/Basket/PlaceOrder', {
@@ -134,12 +158,9 @@
                 'Content-Type': 'application/json',
                 'RequestVerificationToken': token
             },
-            body: JSON.stringify({
-                customerId: 0,
-                items: items
-            })
+            body: JSON.stringify(payload)
         })
-        .then(function (response) { return response.json().then(function(data) { return { ok: response.ok, data: data }; }); })
+        .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
         .then(function (result) {
             if (loadingEl) loadingEl.style.display = 'none';
             if (btnEl) btnEl.disabled = false;
@@ -151,7 +172,7 @@
                 showError(result.data.message || 'Failed to place order. Please try again.');
             }
         })
-        .catch(function (err) {
+        .catch(function () {
             if (loadingEl) loadingEl.style.display = 'none';
             if (btnEl) btnEl.disabled = false;
             showError('An error occurred. Please try again.');
@@ -159,20 +180,8 @@
     }
 
     function getAntiForgeryToken() {
-        // Try to get from cookie
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++) {
-            var cookie = cookies[i].trim();
-            if (cookie.indexOf('.AspNetCore.Antiforgery') === 0 || cookie.indexOf('__RequestVerificationToken') === 0) {
-                var parts = cookie.split('=');
-                if (parts.length > 1) return parts.slice(1).join('=');
-            }
-        }
-
-        // Try hidden input
         var input = document.querySelector('input[name="__RequestVerificationToken"]');
         if (input) return input.value;
-
         return '';
     }
 
@@ -189,8 +198,10 @@
     }
 
     function init() {
-        renderBasketPage();
+        var loginEl = document.getElementById('isLoggedIn');
+        isLoggedIn = loginEl && loginEl.value === 'true';
 
+        renderBasketPage();
         document.addEventListener('click', handleItemActions);
 
         var btnPlaceOrder = document.getElementById('btnPlaceOrder');

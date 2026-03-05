@@ -15,25 +15,18 @@ namespace Dorgham_GYM.Areas.Admin.Controllers
             _customerService = customerService;
         }
 
-        public IActionResult Index(string filter = null)
+        public IActionResult Index(string filter = null, int page = 1)
         {
             ViewBag.CurrentFilter = filter;
 
-            var result = _customerService.GetAllCustomers();
+            var result = _customerService.GetPagedCustomers(page, 8, filter);
             if (result.IsFail)
             {
                 TempData["ErrorMessage"] = result.Message;
-                return View(Enumerable.Empty<TechnicalTask.BusinessLogic.DTOs.CustomerDtos.DisplayCustomerDto>());
+                return View();
             }
 
-            var customers = result.ReturnedObj;
-
-            if (filter == "Banned")
-                customers = customers.Where(c => c.BannedUntil > DateTime.Now);
-            else if (filter == "Active")
-                customers = customers.Where(c => c.BannedUntil <= DateTime.Now);
-
-            return View(customers);
+            return View(result.ReturnedObj);
         }
 
         public IActionResult Details(int id)

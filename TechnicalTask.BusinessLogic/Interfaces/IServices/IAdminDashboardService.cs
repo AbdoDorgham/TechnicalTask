@@ -11,8 +11,7 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IServices
     public interface IAdminDashboardService
     {
         Result<DashboardStatsDto> GetDashboardStats();
-        Result<IEnumerable<AdminOrderSummaryDto>> GetAllOrders();
-        Result<IEnumerable<AdminOrderSummaryDto>> GetOrdersByStatus(string status);
+        Result<PagedOrdersDto> GetPagedOrders(int page, int pageSize, string status = null, string type = null);
         Result<AdminOrderDetailDto> GetOrderDetails(int orderId);
         Task<Result<string>> UpdateOrderStatus(int orderId, string status);
     }

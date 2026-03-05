@@ -15,18 +15,17 @@ namespace Dorgham_GYM.Areas.Admin.Controllers
             _dashboardService = dashboardService;
         }
 
-        public IActionResult Index(string status = null)
+        public IActionResult Index(string status = null, string type = null, int page = 1)
         {
             ViewBag.CurrentStatus = status;
+            ViewBag.CurrentType = type;
 
-            var result = string.IsNullOrEmpty(status)
-                ? _dashboardService.GetAllOrders()
-                : _dashboardService.GetOrdersByStatus(status);
+            var result = _dashboardService.GetPagedOrders(page, 10, status, type);
 
             if (result.IsFail)
             {
                 TempData["ErrorMessage"] = result.Message;
-                return View(Enumerable.Empty<TechnicalTask.BusinessLogic.DTOs.DashboardDtos.AdminOrderSummaryDto>());
+                return View();
             }
 
             return View(result.ReturnedObj);

@@ -422,3 +422,138 @@
     justify-self:center;
     align-self: center;
 }
+
+/* ============================================================
+   DISCOUNT BANNER
+   ============================================================ */
+
+.basket-discount-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+    background: rgba(255, 193, 7, 0.12);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    color: #ffc107;
+    max-width: 700px;
+    align-self: center;
+    width: 100%;
+}
+
+.basket-discount-banner i {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.basket-discount-banner div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.basket-discount-banner strong {
+    font-size: 0.9rem;
+}
+
+.basket-discount-banner span {
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+
+.basket-discount-banner a {
+    color: #d85517;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.basket-discount-active {
+    background: rgba(5, 150, 105, 0.12);
+    border-color: rgba(5, 150, 105, 0.3);
+    color: #34d399;
+}
+
+/* ============================================================
+   GUEST CHECKOUT FORM
+   ============================================================ */
+
+.basket-guest-form {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    max-width: 700px;
+    width: 100%;
+    align-self: center;
+}
+
+.basket-guest-form-title {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+}
+
+.basket-guest-form-sub {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+    margin: 0 0 1rem;
+}
+
+.basket-guest-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+}
+
+@media (min-width: 576px) {
+    .basket-guest-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .basket-guest-field:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+.basket-guest-field label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.375rem;
+}
+
+.basket-guest-field input {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.basket-guest-field input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.basket-guest-field input:focus {
+    border-color: #d85517;
+    box-shadow: 0 0 0 3px rgba(216, 85, 23, 0.15);
+}
+
+/* ============================================================
+   SUMMARY DISCOUNT ROW
+   ============================================================ */
+
+.basket-summary-discount {
+    color: #34d399;
+    font-weight: 600;
+}

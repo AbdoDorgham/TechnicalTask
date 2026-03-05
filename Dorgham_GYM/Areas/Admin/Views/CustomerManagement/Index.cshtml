@@ -1,4 +1,4 @@
-@model IEnumerable<TechnicalTask.BusinessLogic.DTOs.CustomerDtos.DisplayCustomerDto>
+@model TechnicalTask.BusinessLogic.DTOs.DashboardDtos.PagedCustomersDto
 @{
     ViewData["Title"] = "Customer Management";
     var currentFilter = ViewBag.CurrentFilter as string;
@@ -37,7 +37,7 @@
 </div>
 
 <div class="admin-card">
-    @if (Model != null && Model.Any())
+    @if (Model != null && Model.Customers.Any())
     {
         <div class="admin-table-wrap">
             <table class="admin-table">
@@ -54,20 +54,20 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var customer in Model)
+                    @foreach (var customer in Model.Customers)
                     {
                         var isBanned = customer.BannedUntil > DateTime.Now;
                         <tr>
-                            <td><strong>@customer.Id</strong></td>
-                            <td>@customer.FullName</td>
-                            <td>@customer.UserName</td>
-                            <td>
+                            <td data-label="ID"><strong>@customer.Id</strong></td>
+                            <td data-label="Name">@customer.FullName</td>
+                            <td data-label="Username">@customer.UserName</td>
+                            <td data-label="Email">
                                 @if (!string.IsNullOrEmpty(customer.Email))
                                 {
                                     <a href="mailto:@customer.Email">@customer.Email</a>
                                 }
                             </td>
-                            <td>
+                            <td data-label="Phone">
                                 @if (!string.IsNullOrEmpty(customer.PhoneNumber))
                                 {
                                     <a href="tel:@customer.PhoneNumber">@customer.PhoneNumber</a>
@@ -77,8 +77,8 @@
                                     <span style="color:var(--admin-text-muted);">—</span>
                                 }
                             </td>
-                            <td>@customer.OrderCount</td>
-                            <td>
+                            <td data-label="Orders">@customer.OrderCount</td>
+                            <td data-label="Status">
                                 @if (isBanned)
                                 {
                                     <span class="admin-badge admin-badge-banned">Banned</span>
@@ -99,6 +99,31 @@
                 </tbody>
             </table>
         </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="admin-pagination">
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-filter="@currentFilter" class="admin-page-link">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-action="Index" asp-route-page="@i" asp-route-filter="@currentFilter"
+                       class="admin-page-link @(i == Model.CurrentPage ? "active" : "")">@i</a>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-filter="@currentFilter" class="admin-page-link">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
     }
     else
     {

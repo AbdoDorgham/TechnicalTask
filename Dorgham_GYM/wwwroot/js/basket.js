@@ -17,14 +17,14 @@
         if (userId && userId !== '' && userId !== '0') {
             return BASKET_PREFIX + userId;
         }
-        return null; // No user logged in
+        // Fallback for guest
+        return BASKET_PREFIX + 'guest';
     }
 
     // Initialize basket from localStorage
     function getBasket() {
         try {
             var key = getBasketKey();
-            if (!key) return [];
             var basket = localStorage.getItem(key);
             return basket ? JSON.parse(basket) : [];
         } catch (e) {
@@ -37,7 +37,6 @@
     function saveBasket(basket) {
         try {
             var key = getBasketKey();
-            if (!key) return false;
             localStorage.setItem(key, JSON.stringify(basket));
             updateBasketCounter();
             return true;
@@ -108,13 +107,15 @@
 
     // Update basket counter in header
     function updateBasketCounter() {
-        debugger;
         var counter = document.getElementById('basketCounter');
         if (counter) {
             var count = getTotalItems();
             counter.textContent = count;
             counter.setAttribute('data-count', count);
-            
+
+            // Hide badge when empty, show when items exist
+            counter.style.display = count > 0 ? '' : 'none';
+
             // Add bump animation
             counter.classList.remove('bump');
             void counter.offsetWidth; // Trigger reflow
@@ -172,8 +173,42 @@
 
     // Initialize on DOM ready
     function init() {
+        mergeGuestBasketIfNeeded();
         updateBasketCounter();
         initAddToBasketButtons();
+    }
+
+    // When a guest logs in, move their guest basket items into their user basket
+    function mergeGuestBasketIfNeeded() {
+        var el = document.getElementById('basketUserData');
+        var userId = el ? el.getAttribute('data-user-id') : 'guest';
+
+        // Only merge if user is logged in (not guest)
+        if (!userId || userId === 'guest') return;
+
+        var guestKey = BASKET_PREFIX + 'guest';
+        var guestData = null;
+        try { guestData = localStorage.getItem(guestKey); } catch (e) { return; }
+        if (!guestData) return;
+
+        var guestBasket = [];
+        try { guestBasket = JSON.parse(guestData); } catch (e) { return; }
+        if (!guestBasket.length) { localStorage.removeItem(guestKey); return; }
+
+        // Merge into user basket
+        var userBasket = getBasket();
+        for (var i = 0; i < guestBasket.length; i++) {
+            var guestItem = guestBasket[i];
+            var existing = userBasket.find(function(item) { return item.id === guestItem.id; });
+            if (existing) {
+                existing.quantity += guestItem.quantity;
+            } else {
+                userBasket.push(guestItem);
+            }
+        }
+
+        saveBasket(userBasket);
+        localStorage.removeItem(guestKey);
     }
 
     // Run on DOM ready

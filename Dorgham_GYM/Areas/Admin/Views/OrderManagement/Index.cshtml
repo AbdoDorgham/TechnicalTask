@@ -1,38 +1,55 @@
-@model IEnumerable<TechnicalTask.BusinessLogic.DTOs.DashboardDtos.AdminOrderSummaryDto>
+@model TechnicalTask.BusinessLogic.DTOs.DashboardDtos.PagedOrdersDto
 @{
     ViewData["Title"] = "Order Management";
     var currentStatus = ViewBag.CurrentStatus as string;
+    var currentType = ViewBag.CurrentType as string;
 }
 
 <h1 class="admin-page-title">Order Management</h1>
 
-<!-- Filter Tabs -->
+<!-- Status Filter Tabs -->
 <div class="admin-filter-tabs">
-    <a asp-action="Index"
+    <a asp-action="Index" asp-route-type="@currentType"
        class="admin-filter-tab @(string.IsNullOrEmpty(currentStatus) ? "active" : "")">
-        All Orders
+        All Statuses
     </a>
-    <a asp-action="Index" asp-route-status="Pending"
+    <a asp-action="Index" asp-route-status="Pending" asp-route-type="@currentType"
        class="admin-filter-tab @(currentStatus == "Pending" ? "active" : "")">
         <i class="fas fa-clock me-1"></i>Pending
     </a>
-    <a asp-action="Index" asp-route-status="Contacted"
+    <a asp-action="Index" asp-route-status="Contacted" asp-route-type="@currentType"
        class="admin-filter-tab @(currentStatus == "Contacted" ? "active" : "")">
         <i class="fas fa-phone-alt me-1"></i>Contacted
     </a>
 </div>
 
+<!-- Type Filter Tabs -->
+<div class="admin-filter-tabs" style="margin-top:-0.5rem;">
+    <a asp-action="Index" asp-route-status="@currentStatus"
+       class="admin-filter-tab @(string.IsNullOrEmpty(currentType) ? "active" : "")">
+        All Types
+    </a>
+    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="Member"
+       class="admin-filter-tab @(currentType == "Member" ? "active" : "")">
+        <i class="fas fa-user me-1"></i>Member
+    </a>
+    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="Guest"
+       class="admin-filter-tab @(currentType == "Guest" ? "active" : "")">
+        <i class="fas fa-user-secret me-1"></i>Guest
+    </a>
+</div>
+
 <div class="admin-card">
-    @if (Model != null && Model.Any())
+    @if (Model != null && Model.Orders.Any())
     {
         <div class="admin-table-wrap">
             <table class="admin-table">
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>Type</th>
                         <th>Customer</th>
                         <th>Email</th>
-                        <th>Phone</th>
                         <th>Items</th>
                         <th>Total</th>
                         <th>Status</th>
@@ -41,30 +58,36 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var order in Model)
+                    @foreach (var order in Model.Orders)
                     {
                         <tr>
-                            <td><strong>@order.Id</strong></td>
-                            <td>@order.CustomerName</td>
-                            <td>
+                            <td data-label="ID"><strong>@order.Id</strong></td>
+                            <td data-label="Type">
+                                @if (order.IsGuest)
+                                {
+                                    <span class="admin-badge admin-badge-guest">Guest</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge admin-badge-member">Member</span>
+                                }
+                            </td>
+                            <td data-label="Customer">@order.CustomerName</td>
+                            <td data-label="Email">
                                 @if (!string.IsNullOrEmpty(order.CustomerEmail))
                                 {
                                     <a href="mailto:@order.CustomerEmail">@order.CustomerEmail</a>
                                 }
                             </td>
-                            <td>
-                                @if (!string.IsNullOrEmpty(order.CustomerPhone))
+                            <td data-label="Items">@order.ItemCount</td>
+                            <td data-label="Total">
+                                <strong>$@order.Price.ToString("N2")</strong>
+                                @if (order.DiscountPercent > 0)
                                 {
-                                    <a href="tel:@order.CustomerPhone">@order.CustomerPhone</a>
-                                }
-                                else
-                                {
-                                    <span style="color: var(--admin-text-muted);">—</span>
+                                    <br /><small style="color:#059669;">@order.DiscountPercent% off</small>
                                 }
                             </td>
-                            <td>@order.ItemCount</td>
-                            <td><strong>$@order.Price.ToString("N2")</strong></td>
-                            <td>
+                            <td data-label="Status">
                                 @if (order.Status == "Pending")
                                 {
                                     <span class="admin-badge admin-badge-pending">Pending</span>
@@ -74,7 +97,7 @@
                                     <span class="admin-badge admin-badge-contacted">Contacted</span>
                                 }
                             </td>
-                            <td>@order.CreatedAt?.ToString("MMM dd, yyyy")</td>
+                            <td data-label="Date">@order.CreatedAt?.ToString("MMM dd, yyyy")</td>
                             <td>
                                 <a asp-action="Details" asp-route-id="@order.Id"
                                    class="admin-btn admin-btn-sm admin-btn-primary">
@@ -86,6 +109,31 @@
                 </tbody>
             </table>
         </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="admin-pagination">
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-status="@currentStatus" asp-route-type="@currentType" class="admin-page-link">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-action="Index" asp-route-page="@i" asp-route-status="@currentStatus" asp-route-type="@currentType"
+                       class="admin-page-link @(i == Model.CurrentPage ? "active" : "")">@i</a>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-status="@currentStatus" asp-route-type="@currentType" class="admin-page-link">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
     }
     else
     {

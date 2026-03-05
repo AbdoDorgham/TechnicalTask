@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TechnicalTask.BusinessLogic.DTOs.CustomerDtos;
+using TechnicalTask.BusinessLogic.DTOs.DashboardDtos;
 using TechnicalTask.BusinessLogic.Interfaces.IServices;
 using TechnicalTask.BusinessLogic.Interfaces.IUnitOfWorks;
 using TechnicalTask.BusinessLogic.Utils;
@@ -48,6 +49,40 @@ namespace TechnicalTask.BusinessLogic.Services
                 var customers = unitOfWork.CustomerRepo.GetAllWithUser();
                 var customersDto = mapper.Map<IEnumerable<DisplayCustomerDto>>(customers);
                 return result.Success(returnedObj: customersDto);
+            }
+            catch (Exception ex)
+            {
+                return result.Fail(ex.Message);
+            }
+        }
+
+        public Result<PagedCustomersDto> GetPagedCustomers(int page, int pageSize, string filter = null)
+        {
+            var result = new Result<PagedCustomersDto>(isFail: false);
+            try
+            {
+                if (page < 1) page = 1;
+                if (pageSize < 1) pageSize = 10;
+
+                var allCustomers = unitOfWork.CustomerRepo.GetAllWithUser().AsEnumerable();
+
+                if (filter == "Banned")
+                    allCustomers = allCustomers.Where(c => c.BannedUntil > DateTime.Now);
+                else if (filter == "Active")
+                    allCustomers = allCustomers.Where(c => c.BannedUntil <= DateTime.Now);
+
+                var totalCount = allCustomers.Count();
+                var pagedCustomers = allCustomers.Skip((page - 1) * pageSize).Take(pageSize);
+
+                var dto = new PagedCustomersDto
+                {
+                    Customers = mapper.Map<List<DisplayCustomerDto>>(pagedCustomers),
+                    CurrentPage = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
+
+                return result.Success(returnedObj: dto);
             }
             catch (Exception ex)
             {

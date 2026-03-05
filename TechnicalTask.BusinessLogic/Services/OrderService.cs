@@ -152,18 +152,41 @@ namespace TechnicalTask.BusinessLogic.Services
                 if (placeOrderDto == null || placeOrderDto.Items == null || !placeOrderDto.Items.Any())
                     return result.Fail("Order must contain at least one item");
 
-                var customer = customerService.GetCustomerById(placeOrderDto.CustomerId).ReturnedObj;
-                if (customer is null)
-                    return result.Fail("Customer not found");
-                if (customer.BannedUntil > DateTime.Now)
-                    return result.Fail($"Sorry {customer.UserName}, you are banned from placing orders until {customer.BannedUntil}");
+                bool isLoggedIn = placeOrderDto.CustomerId.HasValue && placeOrderDto.CustomerId.Value > 0;
 
-                var totalPrice = placeOrderDto.Items.Sum(i => i.UnitPrice * i.Quantity);
+                if (isLoggedIn)
+                {
+                    var customer = customerService.GetCustomerById(placeOrderDto.CustomerId.Value).ReturnedObj;
+                    if (customer is null)
+                        return result.Fail("Customer not found");
+                    if (customer.BannedUntil > DateTime.Now)
+                        return result.Fail($"Sorry {customer.UserName}, you are banned from placing orders until {customer.BannedUntil}");
+                }
+                else
+                {
+                    if (string.IsNullOrWhiteSpace(placeOrderDto.GuestName))
+                        return result.Fail("Name is required for guest orders");
+                    if (string.IsNullOrWhiteSpace(placeOrderDto.GuestEmail))
+                        return result.Fail("Email is required for guest orders");
+                    if (string.IsNullOrWhiteSpace(placeOrderDto.GuestPhone))
+                        return result.Fail("Phone number is required for guest orders");
+
+                    placeOrderDto.CustomerId = null;
+                }
+
+                var originalPrice = placeOrderDto.Items.Sum(i => i.UnitPrice * i.Quantity);
+                decimal discountPercent = isLoggedIn ? 2m : 0m;
+                var finalPrice = originalPrice - (originalPrice * discountPercent / 100m);
 
                 var order = mapper.Map<Order>(placeOrderDto);
                 order.Title = $"Order - {DateTime.Now:yyyy-MM-dd HH:mm}";
                 order.Details = $"{placeOrderDto.Items.Count} item(s)";
-                order.Price = totalPrice;
+                order.OriginalPrice = originalPrice;
+                order.DiscountPercent = discountPercent;
+                order.Price = Math.Round(finalPrice, 2);
+                order.GuestName = isLoggedIn ? null : placeOrderDto.GuestName?.Trim();
+                order.GuestEmail = isLoggedIn ? null : placeOrderDto.GuestEmail?.Trim();
+                order.GuestPhone = isLoggedIn ? null : placeOrderDto.GuestPhone?.Trim();
 
                 unitOfWork.OrderRepo.Add(order);
                 await unitOfWork.SaveChangesAsync();

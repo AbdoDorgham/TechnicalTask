@@ -7,6 +7,7 @@ using TechnicalTask.BusinessLogic.MapperConfigration;
 using TechnicalTask.BusinessLogic.Services;
 using TechnicalTask.DataAccess.Data;
 using TechnicalTask.DataAccess.UnitOfWorks;
+using Dorgham_GYM.Services;
 
 namespace Dorgham_GYM
 {
@@ -107,6 +108,11 @@ namespace Dorgham_GYM
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            // ============================================================
+            // SECTION 8: BACKGROUND SERVICES
+            // ============================================================
+            builder.Services.AddHostedService<TempFileCleanupService>();
 
             // ============================================================
             // BUILD APP

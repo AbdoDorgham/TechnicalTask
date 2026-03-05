@@ -41,44 +41,67 @@
             <!-- Customer Info Card -->
             <div class="admin-card">
                 <div class="admin-card-header">
-                    <h2 class="admin-card-title"><i class="fas fa-user me-2"></i>Customer Information</h2>
+                    <h2 class="admin-card-title">
+                        <i class="fas fa-user me-2"></i>
+                        @if (Model.IsGuest)
+                        {
+                            <text>Guest Information</text>
+                            <span class="admin-badge admin-badge-guest" style="margin-left:0.5rem;">Guest</span>
+                        }
+                        else
+                        {
+                            <text>Member Information</text>
+                            <span class="admin-badge admin-badge-member" style="margin-left:0.5rem;">Member</span>
+                        }
+                    </h2>
                 </div>
                 <div style="padding:1.25rem;">
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
                         <div>
-                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Name</div>
-                            <div style="font-weight:600;">@(Model.CustomerName ?? "—")</div>
+                            <div class="admin-detail-label">Name</div>
+                            <div class="admin-detail-value">@(Model.CustomerName ?? "—")</div>
                         </div>
                         <div>
-                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Email</div>
+                            <div class="admin-detail-label">Email</div>
                             <div>
                                 @if (!string.IsNullOrEmpty(Model.CustomerEmail))
                                 {
-                                    <a href="mailto:@Model.CustomerEmail" style="color:var(--admin-primary); text-decoration:none;">@Model.CustomerEmail</a>
+                                    <a href="mailto:@Model.CustomerEmail" style="color:var(--admin-primary); text-decoration:none; font-weight:600;">@Model.CustomerEmail</a>
                                 }
                                 else
                                 {
-                                    <span>—</span>
+                                    <span class="admin-detail-value">—</span>
                                 }
                             </div>
                         </div>
                         <div>
-                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Phone</div>
+                            <div class="admin-detail-label">Phone</div>
                             <div>
                                 @if (!string.IsNullOrEmpty(Model.CustomerPhone))
                                 {
-                                    <a href="tel:@Model.CustomerPhone" style="color:var(--admin-primary); text-decoration:none;">@Model.CustomerPhone</a>
+                                    <a href="tel:@Model.CustomerPhone" style="color:var(--admin-primary); text-decoration:none; font-weight:600;">@Model.CustomerPhone</a>
                                 }
                                 else
                                 {
-                                    <span>—</span>
+                                    <span class="admin-detail-value">—</span>
                                 }
                             </div>
                         </div>
                         <div>
-                            <div style="font-size:0.75rem; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.25rem;">Order Date</div>
-                            <div style="font-weight:600;">@Model.CreatedAt?.ToString("MMMM dd, yyyy - hh:mm tt")</div>
+                            <div class="admin-detail-label">Order Date</div>
+                            <div class="admin-detail-value">@Model.CreatedAt?.ToString("MMMM dd, yyyy - hh:mm tt")</div>
                         </div>
+                        @if (Model.DiscountPercent > 0)
+                        {
+                            <div>
+                                <div class="admin-detail-label">Discount</div>
+                                <div class="admin-detail-value" style="color:#059669;">@Model.DiscountPercent% Member Discount</div>
+                            </div>
+                            <div>
+                                <div class="admin-detail-label">Original Price</div>
+                                <div class="admin-detail-value" style="text-decoration:line-through; color:var(--admin-text-muted);">$@Model.OriginalPrice.ToString("N2")</div>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -104,7 +127,7 @@
                                 @foreach (var item in Model.Items)
                                 {
                                     <tr>
-                                        <td>
+                                        <td data-label="Product">
                                             <div style="display:flex; align-items:center; gap:0.75rem;">
                                                 @if (!string.IsNullOrEmpty(item.ProductImageUrl))
                                                 {
@@ -113,9 +136,9 @@
                                                 <span style="font-weight:600;">@item.ProductName</span>
                                             </div>
                                         </td>
-                                        <td>$@item.UnitPrice.ToString("N2")</td>
-                                        <td>@item.Quantity</td>
-                                        <td><strong>$@item.Subtotal.ToString("N2")</strong></td>
+                                        <td data-label="Unit Price">$@item.UnitPrice.ToString("N2")</td>
+                                        <td data-label="Qty">@item.Quantity</td>
+                                        <td data-label="Subtotal"><strong>$@item.Subtotal.ToString("N2")</strong></td>
                                     </tr>
                                 }
                             </tbody>

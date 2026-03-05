@@ -25,17 +25,16 @@
                     <p class="product-details-description">@Model.Description</p>
                     <div class="product-details-price">$@Model.Price.ToString("N2")</div>
                     
-                    @if (User?.Identity?.IsAuthenticated == true)
+                    <button class="btn-add-to-basket-large" data-product-id="@Model.Id" data-product-name="@Model.Name" data-product-price="@Model.Price">
+                        <i class="fas fa-shopping-basket me-2"></i>Add to Basket
+                    </button>
+                    @if (User?.Identity?.IsAuthenticated != true)
                     {
-                        <button class="btn-add-to-basket-large" data-product-id="@Model.Id" data-product-name="@Model.Name" data-product-price="@Model.Price">
-                            <i class="fas fa-shopping-basket me-2"></i>Add to Basket
-                        </button>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login" class="btn-login-to-buy">
-                            <i class="fas fa-sign-in-alt me-2"></i>Login to Purchase
-                        </a>
+                        <div class="product-details-discount-hint">
+                            <i class="fas fa-tag me-1"></i>
+                            <a asp-controller="Account" asp-action="Login">Login</a> or
+                            <a asp-controller="Account" asp-action="Register">Register</a> to get <strong>2% off</strong> every order!
+                        </div>
                     }
 
                     <a asp-action="Index" class="btn-back-to-products">

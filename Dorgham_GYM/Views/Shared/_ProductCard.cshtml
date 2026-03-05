@@ -27,12 +27,15 @@
         </p>
         <div class="product-card-footer">
             <span class="product-card-price">$@Model.Price.ToString("N2")</span>
-            @if (User?.Identity?.IsAuthenticated == true)
-            {
-                <button class="btn-add-to-basket" data-product-id="@Model.Id" data-product-name="@Model.Name" data-product-price="@Model.Price">
-                    <i class="fas fa-shopping-basket me-1"></i>Add
-                </button>
-            }
+            <button class="btn-add-to-basket" data-product-id="@Model.Id" data-product-name="@Model.Name" data-product-price="@Model.Price">
+                <i class="fas fa-shopping-basket me-1"></i>Add
+            </button>
         </div>
+        @if (User?.Identity?.IsAuthenticated != true)
+        {
+            <div class="product-card-discount-hint">
+                <i class="fas fa-tag"></i> <a href="@Url.Action("Login", "Account")">Login</a> for 2% off
+            </div>
+        }
     </div>
 </div>

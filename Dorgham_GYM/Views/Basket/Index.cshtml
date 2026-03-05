@@ -1,5 +1,6 @@
 @{
     ViewData["Title"] = "My Basket";
+    var isLoggedIn = (bool)(ViewBag.IsLoggedIn ?? false);
 }
 
 <section class="basket-page-section">
@@ -7,6 +8,27 @@
         <div class="basket-page-header">
             <h1 class="basket-page-title"><i class="fas fa-shopping-basket me-2"></i>My Basket</h1>
         </div>
+
+        @if (!isLoggedIn)
+        {
+            <div class="basket-discount-banner">
+                <i class="fas fa-tag"></i>
+                <div>
+                    <strong>Get 2% off every order!</strong>
+                    <span><a href="@Url.Action("Register", "Account")">Register</a> or <a href="@Url.Action("Login", "Account")">Login</a> to enjoy a 2% discount on all orders.</span>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="basket-discount-banner basket-discount-active">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <strong>2% Member Discount applied!</strong>
+                    <span>Your discount will be applied automatically at checkout.</span>
+                </div>
+            </div>
+        }
 
         <div id="basketContent">
             <!-- Empty state -->
@@ -25,11 +47,45 @@
                     <!-- Items rendered by JS -->
                 </div>
 
+                @if (!isLoggedIn)
+                {
+                    <!-- Guest checkout form -->
+                    <div class="basket-guest-form" id="guestForm">
+                        <h3 class="basket-guest-form-title"><i class="fas fa-user me-2"></i>Your Contact Details</h3>
+                        <p class="basket-guest-form-sub">We need your details to process the order.</p>
+                        <div class="basket-guest-fields">
+                            <div class="basket-guest-field">
+                                <label for="guestName">Full Name *</label>
+                                <input type="text" id="guestName" placeholder="Your full name" required />
+                            </div>
+                            <div class="basket-guest-field">
+                                <label for="guestEmail">Email *</label>
+                                <input type="email" id="guestEmail" placeholder="your@email.com" required />
+                            </div>
+                            <div class="basket-guest-field">
+                                <label for="guestPhone">Phone *</label>
+                                <input type="tel" id="guestPhone" placeholder="Your phone number" required />
+                            </div>
+                        </div>
+                    </div>
+                }
+
                 <div class="basket-summary">
                     <div class="basket-summary-row">
                         <span>Total Items:</span>
                         <span id="summaryItemCount">0</span>
                     </div>
+                    <div class="basket-summary-row">
+                        <span>Subtotal:</span>
+                        <span id="summarySubtotal">$0.00</span>
+                    </div>
+                    @if (isLoggedIn)
+                    {
+                        <div class="basket-summary-row basket-summary-discount">
+                            <span><i class="fas fa-tag me-1"></i>Member Discount (2%):</span>
+                            <span id="summaryDiscount">-$0.00</span>
+                        </div>
+                    }
                     <div class="basket-summary-row basket-summary-total">
                         <span>Total:</span>
                         <span id="summaryTotal">$0.00</span>
@@ -55,6 +111,9 @@
         </div>
     </div>
 </section>
+
+<input type="hidden" id="isLoggedIn" value="@isLoggedIn.ToString().ToLower()" />
+@Html.AntiForgeryToken()
 
 @section Scripts {
     <script src="~/js/basket-page.js"></script>
