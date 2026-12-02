@@ -10,7 +10,7 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IServices
 {
     public interface IProductService
     {
-        Result<PagedProductsDto> GetPagedProducts(int page, int pageSize);
+        Result<PagedProductsDto> GetPagedProducts(int page, int pageSize, string search = null);
         Result<DisplayProductDto> GetProductById(int id);
         Result<IEnumerable<DisplayProductDto>> GetAllProducts();
         Task<Result<DisplayProductDto>> Add(CreateProductDto productDto);

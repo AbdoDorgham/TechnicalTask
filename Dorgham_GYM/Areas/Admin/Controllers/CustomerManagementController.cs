@@ -15,11 +15,12 @@ namespace Dorgham_GYM.Areas.Admin.Controllers
             _customerService = customerService;
         }
 
-        public IActionResult Index(string filter = null, int page = 1)
+        public IActionResult Index(string filter = null, int page = 1, string search = null)
         {
             ViewBag.CurrentFilter = filter;
+            ViewBag.CurrentSearch = search;
 
-            var result = _customerService.GetPagedCustomers(page, 8, filter);
+            var result = _customerService.GetPagedCustomers(page, 8, filter, search);
             if (result.IsFail)
             {
                 TempData["ErrorMessage"] = result.Message;

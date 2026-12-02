@@ -1,6 +1,7 @@
 @model TechnicalTask.BusinessLogic.DTOs.ProductDtos.PagedProductsDto
 @{
     ViewData["Title"] = "All Products";
+    var currentSearch = ViewBag.CurrentSearch as string;
 }
 
 <section class="products-page-section">
@@ -8,6 +9,30 @@
         <div class="products-page-header">
             <h1 class="products-page-title">Our Products</h1>
             <p class="products-page-subtitle">Browse our collection of premium fitness products</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-container" style="margin-bottom: 2rem;">
+            <form method="get" asp-action="Index" style="display: flex; gap: 0.75rem; justify-content: space-between; flex-wrap: wrap;">
+                <input type="text" name="search" placeholder="Search products by name or description..." 
+                       value="@currentSearch" class="search-input" />
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                @if (!string.IsNullOrEmpty(currentSearch))
+                {
+                    <a asp-action="Index" class="search-btn search-btn-clear">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                }
+            </form>
+            @if (!string.IsNullOrEmpty(currentSearch))
+            {
+                <p class="search-results-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Found <strong>@(Model?.TotalCount ?? 0)</strong> product(s) matching "@currentSearch"
+                </p>
+            }
         </div>
 
         @if (Model != null && Model.Products.Any())
@@ -26,7 +51,14 @@
             <div class="products-empty">
                 <i class="fas fa-box-open"></i>
                 <h3>No Products Available</h3>
-                <p>Check back later for new products!</p>
+                @if (string.IsNullOrEmpty(currentSearch))
+                {
+                    <p>Check back later for new products!</p>
+                }
+                else
+                {
+                    <p>No products match your search. Try different keywords!</p>
+                }
             </div>
         }
     </div>

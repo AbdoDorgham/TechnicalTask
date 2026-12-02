@@ -1,6 +1,7 @@
 @model TechnicalTask.BusinessLogic.DTOs.ProductDtos.PagedProductsDto
 @{
     ViewData["Title"] = "Product Management";
+    var currentSearch = ViewBag.CurrentSearch as string;
 }
 
 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
@@ -23,6 +24,30 @@
         <i class="fas fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
     </div>
 }
+
+<!-- Search Box -->
+<div style="margin-bottom: 1.5rem;">
+    <form method="get" asp-action="Index" style="display: flex; gap: 0.75rem; justify-content: space-between; flex-wrap: wrap;">
+        <input type="text" name="search" placeholder="Search products by name or description..." 
+               value="@currentSearch" class="search-input" style="flex: 1; min-width: 250px;" />
+        <button type="submit" class="search-btn">
+            <i class="fas fa-search"></i> Search
+        </button>
+        @if (!string.IsNullOrEmpty(currentSearch))
+        {
+            <a asp-action="Index" class="search-btn search-btn-clear">
+                <i class="fas fa-times"></i> Clear
+            </a>
+        }
+    </form>
+    @if (!string.IsNullOrEmpty(currentSearch))
+    {
+        <p class="search-results-info">
+            <i class="fas fa-info-circle"></i> 
+            Found <strong>@(Model?.TotalCount ?? 0)</strong> product(s) matching "@currentSearch"
+        </p>
+    }
+</div>
 
 <div class="admin-card">
     @if (Model != null && Model.Products.Any())
@@ -62,7 +87,7 @@
                             <td data-label="Price"><strong>$@product.Price.ToString("N2")</strong></td>
                             <td>
                                 <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                    <a asp-action="Edit" asp-route-id="@product.Id"
+                                    <a asp-action="Edit" asp-route-id="@product.Id" asp-route-search="@currentSearch"
                                        class="admin-btn admin-btn-sm admin-btn-outline">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
@@ -87,20 +112,20 @@
             <div class="admin-pagination">
                 @if (Model.HasPreviousPage)
                 {
-                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" class="admin-page-link">
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-search="@currentSearch" class="admin-page-link">
                         <i class="fas fa-chevron-left"></i>
                     </a>
                 }
 
                 @for (int i = 1; i <= Model.TotalPages; i++)
                 {
-                    <a asp-action="Index" asp-route-page="@i"
+                    <a asp-action="Index" asp-route-page="@i" asp-route-search="@currentSearch"
                        class="admin-page-link @(i == Model.CurrentPage ? "active" : "")">@i</a>
                 }
 
                 @if (Model.HasNextPage)
                 {
-                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" class="admin-page-link">
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-search="@currentSearch" class="admin-page-link">
                         <i class="fas fa-chevron-right"></i>
                     </a>
                 }
@@ -111,8 +136,15 @@
     {
         <div class="admin-empty">
             <i class="fas fa-box"></i>
-            <h3>No products yet</h3>
-            <p>Click "Add Product" to create your first product.</p>
+            <h3>No products found</h3>
+            @if (string.IsNullOrEmpty(currentSearch))
+            {
+                <p>Click "Add Product" to create your first product.</p>
+            }
+            else
+            {
+                <p>No products match your search. Try different keywords!</p>
+            }
         </div>
     }
 </div>

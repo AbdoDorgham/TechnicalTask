@@ -44,7 +44,7 @@ main {
   body {
     font-size: 13px;
   }
-  
+
   .container-fluid {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
@@ -60,4 +60,121 @@ a {
 img {
   max-width: 100%;
   height: auto;
+}
+
+/* Search Box Styles */
+.search-container {
+  padding: 1.5rem 0;
+}
+
+.search-container form {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  padding: 0.75rem 1rem;
+  border: 2px solid #495057;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  background: black;
+  color: white;
+}
+
+.search-input:focus {
+  border-color: #d85517;
+  box-shadow: 0 0 0 0.2rem rgba(216, 85, 23, 0.1);
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #adb5bd;
+}
+
+.search-btn {
+  padding: 0.75rem 1.5rem;
+  background: #d85517;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.search-btn:hover {
+  background: #c24510;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(216, 85, 23, 0.2);
+}
+
+.search-btn:active {
+  transform: translateY(0);
+}
+
+.search-btn-clear {
+  background: #6c757d;
+  padding: 0.75rem 1rem;
+}
+
+.search-btn-clear:hover {
+  background: #5a6268;
+}
+
+.search-results-info {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: #d1ecf1;
+  border-left: 4px solid #17a2b8;
+  border-radius: 4px;
+  color: #0c5460;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .search-container {
+    padding: 1rem;
+  }
+
+  .search-btn {
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .search-input {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  /* Show only mobile basket icon on mobile/tablet */
+  .navbar-basket {
+    display: inline-flex !important;
+  }
+
+  /* Hide desktop basket icon on mobile/tablet */
+  .navbar-basket-desktop {
+    display: none !important;
+  }
+}
+
+@media (min-width: 769px) {
+  /* Hide mobile basket icon on desktop */
+  .navbar-basket {
+    display: none !important;
+  }
+
+  /* Show desktop basket icon on desktop */
+  .navbar-basket-desktop {
+    display: list-item !important;
+  }
 }

@@ -105,21 +105,35 @@
         return basket.reduce(function(sum, item) { return sum + (item.price * item.quantity); }, 0);
     }
 
-    // Update basket counter in header
+    // Update basket counter in header (both mobile and desktop versions)
     function updateBasketCounter() {
         var counter = document.getElementById('basketCounter');
-        if (counter) {
+        var counterDesktop = document.getElementById('basketCounterDesktop');
+
+        if (counter || counterDesktop) {
             var count = getTotalItems();
-            counter.textContent = count;
-            counter.setAttribute('data-count', count);
 
-            // Hide badge when empty, show when items exist
-            counter.style.display = count > 0 ? '' : 'none';
+            // Update mobile counter
+            if (counter) {
+                counter.textContent = count;
+                counter.setAttribute('data-count', count);
+                counter.style.display = count > 0 ? '' : 'none';
+            }
 
-            // Add bump animation
-            counter.classList.remove('bump');
-            void counter.offsetWidth; // Trigger reflow
-            counter.classList.add('bump');
+            // Update desktop counter
+            if (counterDesktop) {
+                counterDesktop.textContent = count;
+                counterDesktop.setAttribute('data-count', count);
+                counterDesktop.style.display = count > 0 ? '' : 'none';
+            }
+
+            // Add bump animation (use first available counter)
+            var animCounter = counter || counterDesktop;
+            if (animCounter) {
+                animCounter.classList.remove('bump');
+                void animCounter.offsetWidth; // Trigger reflow
+                animCounter.classList.add('bump');
+            }
         }
     }
 

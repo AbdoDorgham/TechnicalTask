@@ -13,7 +13,7 @@ namespace TechnicalTask.BusinessLogic.Interfaces.IServices
     {
         public Result<DisplayCustomerDto> GetCustomerById(int id);
         public Result<IEnumerable<DisplayCustomerDto>> GetAllCustomers();
-        public Result<PagedCustomersDto> GetPagedCustomers(int page, int pageSize, string filter = null);
+        public Result<PagedCustomersDto> GetPagedCustomers(int page, int pageSize, string filter = null, string search = null);
         public Result<DisplayCustomerDto> GetCustomerDetails(int id);
         public Task<Result<UpdateCustomerDto>> Update(UpdateCustomerDto customerDto);
         public Task<Result<string>> BanCustomer(int id, int hours);

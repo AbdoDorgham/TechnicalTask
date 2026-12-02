@@ -3,21 +3,48 @@
     ViewData["Title"] = "Order Management";
     var currentStatus = ViewBag.CurrentStatus as string;
     var currentType = ViewBag.CurrentType as string;
+    var currentSearch = ViewBag.CurrentSearch as string;
 }
 
 <h1 class="admin-page-title">Order Management</h1>
 
+<!-- Search Box -->
+<div style="margin-bottom: 1.5rem;">
+    <form method="get" asp-action="Index" style="display: flex; gap: 0.75rem; justify-content: space-between; flex-wrap: wrap;">
+        <input type="hidden" name="status" value="@currentStatus" />
+        <input type="hidden" name="type" value="@currentType" />
+        <input type="text" name="search" placeholder="Search orders by customer name, email, or title..." 
+               value="@currentSearch" class="search-input" style="flex: 1; min-width: 250px;" />
+        <button type="submit" class="search-btn">
+            <i class="fas fa-search"></i> Search
+        </button>
+        @if (!string.IsNullOrEmpty(currentSearch))
+        {
+            <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="@currentType" class="search-btn search-btn-clear">
+                <i class="fas fa-times"></i> Clear
+            </a>
+        }
+    </form>
+    @if (!string.IsNullOrEmpty(currentSearch))
+    {
+        <p class="search-results-info">
+            <i class="fas fa-info-circle"></i> 
+            Found <strong>@(Model?.TotalCount ?? 0)</strong> order(s) matching "@currentSearch"
+        </p>
+    }
+</div>
+
 <!-- Status Filter Tabs -->
 <div class="admin-filter-tabs">
-    <a asp-action="Index" asp-route-type="@currentType"
+    <a asp-action="Index" asp-route-type="@currentType" asp-route-search="@currentSearch"
        class="admin-filter-tab @(string.IsNullOrEmpty(currentStatus) ? "active" : "")">
         All Statuses
     </a>
-    <a asp-action="Index" asp-route-status="Pending" asp-route-type="@currentType"
+    <a asp-action="Index" asp-route-status="Pending" asp-route-type="@currentType" asp-route-search="@currentSearch"
        class="admin-filter-tab @(currentStatus == "Pending" ? "active" : "")">
         <i class="fas fa-clock me-1"></i>Pending
     </a>
-    <a asp-action="Index" asp-route-status="Contacted" asp-route-type="@currentType"
+    <a asp-action="Index" asp-route-status="Contacted" asp-route-type="@currentType" asp-route-search="@currentSearch"
        class="admin-filter-tab @(currentStatus == "Contacted" ? "active" : "")">
         <i class="fas fa-phone-alt me-1"></i>Contacted
     </a>
@@ -25,15 +52,15 @@
 
 <!-- Type Filter Tabs -->
 <div class="admin-filter-tabs" style="margin-top:-0.5rem;">
-    <a asp-action="Index" asp-route-status="@currentStatus"
+    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-search="@currentSearch"
        class="admin-filter-tab @(string.IsNullOrEmpty(currentType) ? "active" : "")">
         All Types
     </a>
-    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="Member"
+    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="Member" asp-route-search="@currentSearch"
        class="admin-filter-tab @(currentType == "Member" ? "active" : "")">
         <i class="fas fa-user me-1"></i>Member
     </a>
-    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="Guest"
+    <a asp-action="Index" asp-route-status="@currentStatus" asp-route-type="Guest" asp-route-search="@currentSearch"
        class="admin-filter-tab @(currentType == "Guest" ? "active" : "")">
         <i class="fas fa-user-secret me-1"></i>Guest
     </a>
@@ -115,20 +142,20 @@
             <div class="admin-pagination">
                 @if (Model.HasPreviousPage)
                 {
-                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-status="@currentStatus" asp-route-type="@currentType" class="admin-page-link">
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-status="@currentStatus" asp-route-type="@currentType" asp-route-search="@currentSearch" class="admin-page-link">
                         <i class="fas fa-chevron-left"></i>
                     </a>
                 }
 
                 @for (int i = 1; i <= Model.TotalPages; i++)
                 {
-                    <a asp-action="Index" asp-route-page="@i" asp-route-status="@currentStatus" asp-route-type="@currentType"
+                    <a asp-action="Index" asp-route-page="@i" asp-route-status="@currentStatus" asp-route-type="@currentType" asp-route-search="@currentSearch"
                        class="admin-page-link @(i == Model.CurrentPage ? "active" : "")">@i</a>
                 }
 
                 @if (Model.HasNextPage)
                 {
-                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-status="@currentStatus" asp-route-type="@currentType" class="admin-page-link">
+                    <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-status="@currentStatus" asp-route-type="@currentType" asp-route-search="@currentSearch" class="admin-page-link">
                         <i class="fas fa-chevron-right"></i>
                     </a>
                 }
@@ -141,7 +168,11 @@
             <i class="fas fa-receipt"></i>
             <h3>No orders found</h3>
             <p>
-                @if (!string.IsNullOrEmpty(currentStatus))
+                @if (!string.IsNullOrEmpty(currentSearch))
+                {
+                    <text>No orders match your search. Try different keywords!</text>
+                }
+                else if (!string.IsNullOrEmpty(currentStatus))
                 {
                     <text>No @currentStatus.ToLower() orders at the moment.</text>
                 }

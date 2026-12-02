@@ -23,7 +23,7 @@ namespace TechnicalTask.BusinessLogic.Services
             this.mapper = mapper;
         }
 
-        public Result<PagedProductsDto> GetPagedProducts(int page, int pageSize)
+        public Result<PagedProductsDto> GetPagedProducts(int page, int pageSize, string search = null)
         {
             var result = new Result<PagedProductsDto>(isFail: false);
             try
@@ -31,12 +31,23 @@ namespace TechnicalTask.BusinessLogic.Services
                 if (page < 1) page = 1;
                 if (pageSize < 1) pageSize = 8;
 
-                var products = unitOfWork.ProductRepo.GetPagedProducts(page, pageSize);
-                var totalCount = unitOfWork.ProductRepo.GetTotalCount();
+                var allProducts = unitOfWork.ProductRepo.GetAll().AsEnumerable();
+
+                if (!string.IsNullOrEmpty(search))
+                {
+                    var searchLower = search.ToLower();
+                    allProducts = allProducts.Where(p => 
+                        p.Name.ToLower().Contains(searchLower) ||
+                        (p.Description != null && p.Description.ToLower().Contains(searchLower))
+                    );
+                }
+
+                var totalCount = allProducts.Count();
+                var pagedProducts = allProducts.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
                 var pagedDto = new PagedProductsDto
                 {
-                    Products = mapper.Map<List<DisplayProductDto>>(products),
+                    Products = mapper.Map<List<DisplayProductDto>>(pagedProducts),
                     CurrentPage = page,
                     PageSize = pageSize,
                     TotalCount = totalCount

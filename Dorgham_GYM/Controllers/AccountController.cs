@@ -271,6 +271,11 @@ namespace Dorgham_GYM.Controllers
             HttpContext.Session.SetUserSession(user.Id, user.UserName ?? "", user.Email ?? "");
 
             TempData["SuccessMessage"] = "Password reset successfully! You are now logged in.";
+            var roles = await userManager.GetRolesAsync(user);
+            if (roles.Contains("Admin"))
+                return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+
+
             return RedirectToAction("Index", "Home");
         }
 

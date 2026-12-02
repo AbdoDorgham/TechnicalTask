@@ -15,12 +15,13 @@ namespace Dorgham_GYM.Areas.Admin.Controllers
             _dashboardService = dashboardService;
         }
 
-        public IActionResult Index(string status = null, string type = null, int page = 1)
+        public IActionResult Index(string status = null, string type = null, int page = 1, string search = null)
         {
             ViewBag.CurrentStatus = status;
             ViewBag.CurrentType = type;
+            ViewBag.CurrentSearch = search;
 
-            var result = _dashboardService.GetPagedOrders(page, 10, status, type);
+            var result = _dashboardService.GetPagedOrders(page, 10, status, type, search);
 
             if (result.IsFail)
             {

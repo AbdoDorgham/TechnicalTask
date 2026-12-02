@@ -22,14 +22,15 @@ namespace Dorgham_GYM.Areas.Admin.Controllers
             _env = env;
         }
 
-        public IActionResult Index(int page = 1)
+        public IActionResult Index(int page = 1, string search = null)
         {
-            var result = _productService.GetPagedProducts(page, 8);
+            var result = _productService.GetPagedProducts(page, 8, search);
             if (result.IsFail)
             {
                 TempData["ErrorMessage"] = result.Message;
                 return View();
             }
+            ViewBag.CurrentSearch = search;
             return View(result.ReturnedObj);
         }
 

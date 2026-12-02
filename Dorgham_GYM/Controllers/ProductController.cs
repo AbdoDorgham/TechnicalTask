@@ -12,14 +12,15 @@ namespace Dorgham_GYM.Controllers
             _productService = productService;
         }
 
-        public IActionResult Index(int page = 1, int pageSize = 12)
+        public IActionResult Index(int page = 1, int pageSize = 12, string search = null)
         {
-            var result = _productService.GetPagedProducts(page, pageSize);
+            var result = _productService.GetPagedProducts(page, pageSize, search);
             if (result.IsFail)
             {
                 TempData["ErrorMessage"] = result.Message;
                 return View();
             }
+            ViewBag.CurrentSearch = search;
             return View(result.ReturnedObj);
         }
 

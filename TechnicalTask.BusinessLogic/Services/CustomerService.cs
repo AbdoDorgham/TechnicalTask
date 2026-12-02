@@ -56,7 +56,7 @@ namespace TechnicalTask.BusinessLogic.Services
             }
         }
 
-        public Result<PagedCustomersDto> GetPagedCustomers(int page, int pageSize, string filter = null)
+        public Result<PagedCustomersDto> GetPagedCustomers(int page, int pageSize, string filter = null, string search = null)
         {
             var result = new Result<PagedCustomersDto>(isFail: false);
             try
@@ -70,6 +70,17 @@ namespace TechnicalTask.BusinessLogic.Services
                     allCustomers = allCustomers.Where(c => c.BannedUntil > DateTime.Now);
                 else if (filter == "Active")
                     allCustomers = allCustomers.Where(c => c.BannedUntil <= DateTime.Now);
+
+                if (!string.IsNullOrEmpty(search))
+                {
+                    var searchLower = search.ToLower();
+                    allCustomers = allCustomers.Where(c =>
+                        c.FullName.ToLower().Contains(searchLower) ||
+                        (c.User != null && c.User.UserName.ToLower().Contains(searchLower)) ||
+                        (c.User != null && c.User.Email != null && c.User.Email.ToLower().Contains(searchLower)) ||
+                        (c.User != null && c.User.PhoneNumber != null && c.User.PhoneNumber.Contains(search))
+                    );
+                }
 
                 var totalCount = allCustomers.Count();
                 var pagedCustomers = allCustomers.Skip((page - 1) * pageSize).Take(pageSize);

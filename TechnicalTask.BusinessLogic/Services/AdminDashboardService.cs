@@ -51,7 +51,7 @@ namespace TechnicalTask.BusinessLogic.Services
             }
         }
 
-        public Result<PagedOrdersDto> GetPagedOrders(int page, int pageSize, string status = null, string type = null)
+        public Result<PagedOrdersDto> GetPagedOrders(int page, int pageSize, string status = null, string type = null, string search = null)
         {
             var result = new Result<PagedOrdersDto>(isFail: false);
             try
@@ -70,11 +70,26 @@ namespace TechnicalTask.BusinessLogic.Services
                     allOrders = allOrders.Where(o => o.CustomerId == null);
 
                 var totalCount = allOrders.Count();
-                var pagedOrders = allOrders.Skip((page - 1) * pageSize).Take(pageSize);
+                var pagedOrders = allOrders.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+                var orderDtos = mapper.Map<List<AdminOrderSummaryDto>>(pagedOrders);
+
+                if (!string.IsNullOrEmpty(search))
+                {
+                    var searchLower = search.ToLower();
+                    orderDtos = orderDtos.Where(o =>
+                        o.Title.ToLower().Contains(searchLower) ||
+                        (o.CustomerName != null && o.CustomerName.ToLower().Contains(searchLower)) ||
+                        (o.CustomerEmail != null && o.CustomerEmail.ToLower().Contains(searchLower)) ||
+                        (o.CustomerPhone != null && o.CustomerPhone.Contains(search))
+                    ).ToList();
+
+                    totalCount = orderDtos.Count;
+                }
 
                 var dto = new PagedOrdersDto
                 {
-                    Orders = mapper.Map<List<AdminOrderSummaryDto>>(pagedOrders),
+                    Orders = orderDtos,
                     CurrentPage = page,
                     PageSize = pageSize,
                     TotalCount = totalCount
